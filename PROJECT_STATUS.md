@@ -4,9 +4,9 @@ Dernière mise à jour : 2026-08-19
 
 ## Étape actuelle
 
-Préparation documentaire de `AGENTS.md v2`.
+Consolidation de la première boucle jouable après la restructuration documentaire.
 
-La première boucle jouable, l’audit en lecture seule et la visée indépendante au stick droit sont validés. Git est initialisé et le premier état stable du prototype est enregistré avant les futurs changements architecturaux.
+La première boucle jouable, l’audit en lecture seule, la visée indépendante au stick droit et la documentation v2 sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
 
 ## Terminé
 
@@ -152,14 +152,26 @@ La première boucle jouable, l’audit en lecture seule et la visée indépendan
 - Dépôt privé publié sur GitHub et branche locale `master` reliée à `origin/master`.
 - `README.md` ajouté pour présenter le prototype, ses commandes et son installation.
 
+### Documentation v2
+
+- Audit en lecture seule de l’architecture réelle terminé.
+- `AGENTS.md` restructuré en version 2 et recentré sur les règles de collaboration et de développement.
+- `Docs/ARCHITECTURE.md` créé pour décrire l’architecture réelle et ses limites.
+- `Docs/GAME_DESIGN.md` créé pour regrouper la vision de gameplay confirmée.
+- `Docs/WORLD_SIMULATION.md` créé pour isoler les fondations futures du monde systémique.
+- `Docs/GAME_DESIGN.md` complété avec les décisions détaillées concernant l’exploration, la carte, les PNJ, les quêtes, la sauvegarde, le contenu de haut niveau et la fondation narrative.
+- `Docs/WORLD_SIMULATION.md` complété avec les décisions détaillées concernant les pressions, migrations, capacités des zones, factions, information, historique, outils de simulation, tests et premier vertical slice systémique.
+- Organisation documentaire relue et validée par l’utilisateur.
+- Développement du Monde Vivant maintenu derrière un seuil et une validation explicite.
+
 ## En cours
 
-- Préparer l’audit documentaire servant de base à `AGENTS.md v2`.
+- Choisir la prochaine petite étape de consolidation du prototype.
 
 ## Prochaine étape prévue
 
-- préparer l’audit documentaire servant de base à `AGENTS.md v2` ;
-- créer ou restructurer `AGENTS.md v2` uniquement après validation explicite.
+- définir avec l’utilisateur la prochaine priorité de la première démo ;
+- développer cette priorité par une petite étape testable avant de poursuivre.
 
 ## Fonctionnalités prévues plus tard
 
@@ -168,7 +180,6 @@ La première boucle jouable, l’audit en lecture seule et la visée indépendan
 - Obstacles et carte plus structurée.
 - Plusieurs types d’ennemis.
 - Interactions simples.
-- Petit objectif de démonstration.
 - Transitions entre zones.
 - Inventaire et équipement.
 - Quêtes et progression du monde.
