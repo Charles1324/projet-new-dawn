@@ -4,6 +4,33 @@ extends CharacterBody2D
 signal stamina_changed(current_stamina: float, max_stamina: float)
 
 
+const SPRITE_FRAME_SIZE := Vector2(64.0, 64.0)
+const DIRECTION_ROWS := {
+	"down": 0,
+	"left": 1,
+	"right": 2,
+	"up": 3,
+}
+const IDLE_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Idle_with_shadow.png"
+)
+const WALK_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Walk_with_shadow.png"
+)
+const RUN_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Run_with_shadow.png"
+)
+const ATTACK_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_attack_with_shadow.png"
+)
+const WALK_ATTACK_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Walk_Attack_with_shadow.png"
+)
+const RUN_ATTACK_TEXTURE := preload(
+	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Run_Attack_with_shadow.png"
+)
+
+
 @export var movement_speed: float = 300.0
 @export var attack_damage: int = 1
 @export var max_stamina: float = 100.0
@@ -16,13 +43,12 @@ signal stamina_changed(current_stamina: float, max_stamina: float)
 @export var dodge_cooldown: float = 0.5
 
 @onready var attack_area: Area2D = $AttackArea
-@onready var attack_indicator: ColorRect = $AttackArea/AttackIndicator
 @onready var attack_timer: Timer = $AttackTimer
 @onready var health_component: HealthComponent = $HealthComponent
-@onready var color_rect: ColorRect = $ColorRect
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var respawn_timer: Timer = $RespawnTimer
 
-var default_color: Color
+var default_modulate: Color
 var is_dead: bool = false
 var damage_tween: Tween
 var spawn_position: Vector2
@@ -32,13 +58,16 @@ var dodge_direction: Vector2
 var dodge_time_remaining: float = 0.0
 var dodge_cooldown_remaining: float = 0.0
 var is_dodging: bool = false
+var is_attacking: bool = false
 
 
 func _ready() -> void:
-	default_color = color_rect.color
+	setup_sprite_animations()
+	default_modulate = animated_sprite.modulate
 	spawn_position = global_position
 	current_stamina = max_stamina
 	stamina_changed.emit(current_stamina, max_stamina)
+	play_movement_animation(Vector2.ZERO, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -61,6 +90,104 @@ func _physics_process(delta: float) -> void:
 	handle_movement(delta)
 	handle_attack()
 	move_and_slide()
+	play_movement_animation(velocity, velocity.length() > movement_speed)
+
+
+func setup_sprite_animations() -> void:
+	var sprite_frames := SpriteFrames.new()
+	sprite_frames.remove_animation("default")
+	add_directional_animations(sprite_frames, "idle", IDLE_TEXTURE, 6.0)
+	add_directional_animations(sprite_frames, "walk", WALK_TEXTURE, 10.0)
+	add_directional_animations(sprite_frames, "run", RUN_TEXTURE, 12.0)
+	add_directional_animations(sprite_frames, "attack", ATTACK_TEXTURE, 16.0, false)
+	add_directional_animations(
+		sprite_frames,
+		"walk_attack",
+		WALK_ATTACK_TEXTURE,
+		12.0,
+		false
+	)
+	add_directional_animations(
+		sprite_frames,
+		"run_attack",
+		RUN_ATTACK_TEXTURE,
+		16.0,
+		false
+	)
+	animated_sprite.sprite_frames = sprite_frames
+
+
+func add_directional_animations(
+	sprite_frames: SpriteFrames,
+	state_name: String,
+	texture: Texture2D,
+	frames_per_second: float,
+	should_loop: bool = true
+) -> void:
+	for direction: String in DIRECTION_ROWS:
+		var animation_name := "%s_%s" % [state_name, direction]
+		var frame_count := get_occupied_frame_count(
+			texture,
+			DIRECTION_ROWS[direction]
+		)
+		sprite_frames.add_animation(animation_name)
+		sprite_frames.set_animation_speed(animation_name, frames_per_second)
+		sprite_frames.set_animation_loop(animation_name, should_loop)
+
+		for frame_index in frame_count:
+			var frame_texture := AtlasTexture.new()
+			frame_texture.atlas = texture
+			frame_texture.region = Rect2(
+				frame_index * SPRITE_FRAME_SIZE.x,
+				DIRECTION_ROWS[direction] * SPRITE_FRAME_SIZE.y,
+				SPRITE_FRAME_SIZE.x,
+				SPRITE_FRAME_SIZE.y
+			)
+			sprite_frames.add_frame(animation_name, frame_texture)
+
+
+func get_occupied_frame_count(texture: Texture2D, row: int) -> int:
+	var image := texture.get_image()
+	var column_count := int(texture.get_width() / SPRITE_FRAME_SIZE.x)
+	var occupied_frame_count := 0
+
+	for frame_index in column_count:
+		var frame_has_visible_pixel := false
+		var start_x := int(frame_index * SPRITE_FRAME_SIZE.x)
+		var start_y := int(row * SPRITE_FRAME_SIZE.y)
+
+		for y in range(start_y, start_y + int(SPRITE_FRAME_SIZE.y)):
+			for x in range(start_x, start_x + int(SPRITE_FRAME_SIZE.x)):
+				if image.get_pixel(x, y).a > 0.0:
+					frame_has_visible_pixel = true
+					break
+			if frame_has_visible_pixel:
+				break
+
+		if frame_has_visible_pixel:
+			occupied_frame_count = frame_index + 1
+
+	return maxi(occupied_frame_count, 1)
+
+
+func play_movement_animation(movement: Vector2, is_sprinting: bool) -> void:
+	if is_attacking:
+		return
+
+	var direction_name := get_direction_name(last_movement_direction)
+	var state_name := "idle"
+	if movement != Vector2.ZERO:
+		state_name = "run" if is_sprinting or is_dodging else "walk"
+
+	var animation_name := "%s_%s" % [state_name, direction_name]
+	if animated_sprite.animation != animation_name:
+		animated_sprite.play(animation_name)
+
+
+func get_direction_name(direction: Vector2) -> String:
+	if absf(direction.x) > absf(direction.y):
+		return "right" if direction.x > 0.0 else "left"
+	return "down" if direction.y > 0.0 else "up"
 
 
 func handle_movement(delta: float) -> void:
@@ -121,6 +248,7 @@ func try_start_dodge() -> bool:
 
 func handle_dodge(delta: float) -> void:
 	velocity = dodge_direction * dodge_speed
+	play_movement_animation(velocity, true)
 	dodge_time_remaining -= delta
 
 	if dodge_time_remaining <= 0.0:
@@ -146,10 +274,25 @@ func handle_attack() -> void:
 	if not Input.is_action_just_pressed("attack"):
 		return
 
-	attack_area.rotation = get_attack_direction().angle()
+	var attack_direction := get_attack_direction()
+	attack_area.rotation = attack_direction.angle()
 	attack_area.monitoring = true
-	attack_indicator.visible = true
 	attack_timer.start()
+	play_attack_animation(attack_direction)
+
+
+func play_attack_animation(attack_direction: Vector2) -> void:
+	var state_name := "attack"
+	if velocity != Vector2.ZERO:
+		state_name = (
+			"run_attack"
+			if velocity.length() > movement_speed
+			else "walk_attack"
+		)
+
+	is_attacking = true
+	var direction_name := get_direction_name(attack_direction)
+	animated_sprite.play("%s_%s" % [state_name, direction_name])
 
 
 func get_attack_direction() -> Vector2:
@@ -167,7 +310,14 @@ func get_attack_direction() -> Vector2:
 
 func _on_attack_timer_timeout() -> void:
 	attack_area.monitoring = false
-	attack_indicator.visible = false
+
+
+func _on_animated_sprite_2d_animation_finished() -> void:
+	if not is_attacking:
+		return
+
+	is_attacking = false
+	play_movement_animation(velocity, velocity.length() > movement_speed)
 
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
@@ -186,22 +336,23 @@ func take_damage(damage: int) -> void:
 
 
 func _on_health_component_damaged(_damage: int) -> void:
-	color_rect.color = Color.WHITE
+	animated_sprite.modulate = Color(1.0, 0.35, 0.35, 1.0)
 
 	damage_tween = create_tween()
-	damage_tween.tween_property(color_rect, "color", default_color, 0.1)
+	damage_tween.tween_property(animated_sprite, "modulate", default_modulate, 0.1)
 
 
 func _on_health_component_died() -> void:
 	is_dead = true
 	is_dodging = false
+	is_attacking = false
 	velocity = Vector2.ZERO
 	attack_area.set_deferred("monitoring", false)
-	attack_indicator.visible = false
 	attack_timer.stop()
 	if is_instance_valid(damage_tween):
 		damage_tween.kill()
-	color_rect.color = Color(0.25, 0.25, 0.25, 1.0)
+	animated_sprite.stop()
+	animated_sprite.modulate = Color(0.25, 0.25, 0.25, 1.0)
 	respawn_timer.start()
 
 
@@ -213,5 +364,7 @@ func _on_respawn_timer_timeout() -> void:
 	dodge_cooldown_remaining = 0.0
 	is_dead = false
 	is_dodging = false
+	is_attacking = false
 	velocity = Vector2.ZERO
-	color_rect.color = default_color
+	animated_sprite.modulate = default_modulate
+	play_movement_animation(Vector2.ZERO, false)

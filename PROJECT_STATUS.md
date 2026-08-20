@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-19
+Dernière mise à jour : 2026-08-20
 
 ## Étape actuelle
 
@@ -32,17 +32,23 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Collision avec le monde.
 - Caméra suivant le joueur.
 - Zone d’attaque orientée vers la souris.
-- Indicateur rouge temporaire pendant l’attaque.
+- Personnage temporaire animé à l’épée depuis le pack de prototype.
+- Animations directionnelles de repos, marche et course.
+- Animations directionnelles d’attaque immobile, en marche et en course.
+- Nombre d’images détecté automatiquement pour chaque ligne des feuilles d’animation.
+- Animation d’attaque orientée vers la souris ou le stick droit indépendamment du déplacement.
+- Ancien indicateur rouge d’attaque retiré après validation des animations.
 - Dégâts d’attaque configurables.
+- Zone d’attaque ajustée à 39 × 40 pixels et positionnée à 39,5 pixels du joueur.
 - 5 points de vie grâce à `HealthComponent`.
 - Fonction `take_damage()` compatible avec les dégâts futurs.
-- Réaction visuelle préparée au signal `damaged`.
+- Flash rouge du personnage lorsqu’il reçoit des dégâts.
 - Déplacement et attaque retestés avec succès après l’ajout du composant.
-- Réception des dégâts et flash blanc validés en jeu.
+- Réception des dégâts et flash rouge validés en jeu.
 - Mort déclenchée lorsque la vie atteint zéro.
 - Déplacement et attaque désactivés après la mort.
 - Attaque en cours interrompue après la mort.
-- Couleur gris foncé conservée comme retour visuel temporaire.
+- Personnage grisé comme retour visuel temporaire lors de la mort.
 - Réapparition automatique après 2 secondes.
 - Retour à la position initiale sans recharger le monde.
 - Restauration des 5 points de vie, de la couleur et des contrôles.
@@ -60,7 +66,7 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Esquive, coût, récupération et invulnérabilité validés en jeu.
 - HUD minimal affichant la vie au-dessus de la stamina dans le coin supérieur gauche.
 - Barres de vie et de stamina synchronisées et validées en jeu.
-- Collision du joueur alignée sur son visuel temporaire de 40 × 40 pixels.
+- Collision du joueur ajustée à 26 × 23 pixels et décalée de 18 pixels vers ses pieds.
 - Mode de mouvement `FLOATING` validé pour des collisions top-down identiques dans les quatre directions.
 - Problème de contact persistant sous le `Chaser` corrigé et validé en jeu.
 - L’attaque du joueur ignore son propre corps.
@@ -102,13 +108,13 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Script de poursuite créé.
 - Vitesse : 100 pixels par seconde.
 - Distance de détection : 350 pixels.
-- Distance d’arrêt : 60 pixels.
+- Distance d’arrêt : 32 pixels.
 - Référence au joueur assignée depuis la scène `World`.
 - Détection, poursuite et arrêt retestés avec succès après la réorganisation de `Enemies`.
 - 3 points de vie grâce à `HealthComponent`.
 - Flash blanc lorsqu’il reçoit un coup.
 - Destruction après trois attaques.
-- Zone d’attaque circulaire de 70 pixels.
+- Zone d’attaque circulaire d’un rayon de 42 pixels.
 - 1 dégât immédiat lorsque le joueur entre à portée.
 - 1 dégât supplémentaire par seconde tant que le joueur reste à portée.
 - Arrêt des dégâts lorsque le joueur quitte la zone.
@@ -116,8 +122,8 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Surface navigable utilisant une marge de 28 pixels pour un ennemi de 40 × 40 pixels.
 - Tolérance de 12 pixels pour atteindre les points du chemin.
 - Contournement des coins et reprise de la poursuite validés en jeu.
-- Portée d’attaque réduite à 30 pixels et distance d’arrêt ajustée à 50 pixels.
-- Portée de mêlée et dégâts retestés sans erreur visible.
+- Portée d’attaque et distance d’arrêt ajustées à la collision positionnée aux pieds du joueur.
+- Approche et dégâts du `Chaser` validés dans les quatre directions.
 
 ### Premier objectif de démonstration
 
@@ -151,6 +157,8 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Premier commit stable du prototype créé après validation de la boucle jouable.
 - Dépôt privé publié sur GitHub et branche locale `master` reliée à `origin/master`.
 - `README.md` ajouté pour présenter le prototype, ses commandes et son installation.
+- PNG et licences utiles du pack d’assets de prototype conservés dans Git.
+- Sources lourdes et métadonnées du pack (`PSD`, Aseprite, anciens `.import` et fichiers macOS) ignorées sans être supprimées localement.
 
 ### Documentation v2
 
@@ -175,9 +183,10 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 
 ## Fonctionnalités prévues plus tard
 
-- Animations du joueur et des ennemis.
+- Animations des ennemis.
 - Visuels définitifs ou temporaires plus élaborés.
 - Obstacles et carte plus structurée.
+- Tri visuel dynamique selon l’axe Y pour afficher correctement le joueur, les personnages et les éléments de décor devant ou derrière les obstacles selon leur position au sol.
 - Plusieurs types d’ennemis.
 - Interactions simples.
 - Transitions entre zones.
@@ -222,6 +231,6 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 
 ## Problèmes connus et éléments à vérifier
 
-- Les visuels actuels sont uniquement des rectangles temporaires.
+- Les ennemis, obstacles et terrains utilisent encore des formes temporaires.
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.

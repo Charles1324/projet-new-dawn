@@ -4,24 +4,22 @@
 [ext_resource type="PackedScene" path="res://Components/health_component.tscn" id="2_health_component"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u2d4l"]
-size = Vector2(40, 40)
+size = Vector2(26, 23)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(60, 40)
+size = Vector2(39, 40)
 
 [node name="Player" type="CharacterBody2D" unique_id=1315872920]
 motion_mode = 1
 script = ExtResource("1_l8h54")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2054581765]
+position = Vector2(0, 18)
 shape = SubResource("RectangleShape2D_u2d4l")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=945740067]
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-color = Color(0, 1, 0, 1)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1864982686]
+texture_filter = 1
+scale = Vector2(2, 2)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=206803170]
 
@@ -29,17 +27,8 @@ color = Color(0, 1, 0, 1)
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1970793032]
-position = Vector2(50, 0)
+position = Vector2(39.5, 0)
 shape = SubResource("RectangleShape2D_attack")
-
-[node name="AttackIndicator" type="ColorRect" parent="AttackArea" unique_id=1245553122]
-visible = false
-offset_left = 20.0
-offset_top = -20.0
-offset_right = 80.0
-offset_bottom = 20.0
-mouse_filter = 2
-color = Color(1, 0, 0, 0.5)
 
 [node name="AttackTimer" type="Timer" parent="." unique_id=1418204472]
 wait_time = 0.15
@@ -52,6 +41,7 @@ max_health = 5
 wait_time = 2.0
 one_shot = true
 
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]
 [connection signal="timeout" from="AttackTimer" to="." method="_on_attack_timer_timeout"]
 [connection signal="damaged" from="HealthComponent" to="." method="_on_health_component_damaged"]

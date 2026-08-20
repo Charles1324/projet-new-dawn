@@ -1,3 +1,14 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Prototype asset source files and package metadata
+Assets/Prototype/**/*.psd
+Assets/Prototype/**/*.aseprite
+Assets/Prototype/**/*.import
+Assets/Prototype/**/*.tmx
+Assets/Prototype/**/*.pdf
+Assets/Prototype/**/*.url
+Assets/Prototype/**/.DS_Store
+Assets/Prototype/**/__MACOSX/
+Assets/Prototype/**/COUPON.png

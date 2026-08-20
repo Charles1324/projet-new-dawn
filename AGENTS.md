@@ -176,3 +176,28 @@ Ne pas concevoir le format complet de sauvegarde avant que les données persista
 Construire Projet New Dawn progressivement tout en permettant à l’utilisateur de comprendre Godot, les décisions techniques et chaque modification apportée.
 
 La vision future doit guider les décisions sans provoquer d’overengineering. La compréhension, la stabilité et la propreté priment sur la vitesse.
+
+## 13. Captures pour la communication du projet
+
+Pendant le développement, évalue si le résultat d’une étape pourrait produire un clip intéressant pour présenter le jeu au public.
+
+Suggère à l’utilisateur d’enregistrer un clip uniquement lorsqu’une modification est suffisamment visible, compréhensible et significative, par exemple :
+
+- une nouvelle mécanique jouable;
+- une amélioration visuelle importante;
+- une animation ou un effet nouvellement intégré;
+- une nouvelle créature, zone, découverte ou interaction;
+- une comparaison avant/après particulièrement révélatrice;
+- un comportement systémique intéressant ou inattendu;
+- une étape majeure et représentative du développement.
+
+Ne suggère pas de clip pour les petites corrections, les changements purement techniques, les refactorisations, les ajustements mineurs ou les éléments encore trop incomplets pour être présentés.
+
+Lorsque le moment est pertinent :
+
+- préviens l’utilisateur avant la modification si une capture « avant/après » serait utile;
+- sinon, attends que la fonctionnalité soit terminée et vérifiée;
+- indique brièvement ce qui devrait être montré dans le clip;
+- propose une durée approximative et une mise en scène simple;
+- ne bloque jamais la progression en attendant que le clip soit enregistré;
+- ne répète pas la suggestion si plusieurs petites modifications appartiennent à la même fonctionnalité.

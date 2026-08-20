@@ -6,7 +6,7 @@ signal defeated
 
 @export var movement_speed: float = 100.0
 @export var detection_distance: float = 350.0
-@export var stopping_distance: float = 50.0
+@export var stopping_distance: float = 32.0
 @export var attack_damage: int = 1
 @export var attack_interval: float = 1.0
 @export_node_path("Node2D") var target_path: NodePath
