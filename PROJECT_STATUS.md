@@ -1,0 +1,215 @@
+# PROJECT_STATUS.md — Projet New Dawn
+
+Dernière mise à jour : 2026-08-19
+
+## Étape actuelle
+
+Préparation documentaire de `AGENTS.md v2`.
+
+La première boucle jouable, l’audit en lecture seule et la visée indépendante au stick droit sont validés. Git est initialisé et le premier état stable du prototype est enregistré avant les futurs changements architecturaux.
+
+## Terminé
+
+### Configuration du projet
+
+- Projet Godot 4 configuré pour un jeu 2D.
+- `World/world.tscn` définie comme scène principale.
+- Actions de déplacement configurées :
+  - `move_up` : W + stick gauche haut ;
+  - `move_down` : S + stick gauche bas ;
+  - `move_left` : A + stick gauche gauche ;
+  - `move_right` : D + stick gauche droite.
+- Action `attack` configurée :
+  - clic gauche de la souris ;
+  - R1/RB sur manette.
+
+### Joueur
+
+- Scène `Player/player.tscn`.
+- Déplacement top-down à quatre directions.
+- Support clavier et manette.
+- Vitesse modifiable dans l’Inspecteur.
+- Collision avec le monde.
+- Caméra suivant le joueur.
+- Zone d’attaque orientée vers la souris.
+- Indicateur rouge temporaire pendant l’attaque.
+- Dégâts d’attaque configurables.
+- 5 points de vie grâce à `HealthComponent`.
+- Fonction `take_damage()` compatible avec les dégâts futurs.
+- Réaction visuelle préparée au signal `damaged`.
+- Déplacement et attaque retestés avec succès après l’ajout du composant.
+- Réception des dégâts et flash blanc validés en jeu.
+- Mort déclenchée lorsque la vie atteint zéro.
+- Déplacement et attaque désactivés après la mort.
+- Attaque en cours interrompue après la mort.
+- Couleur gris foncé conservée comme retour visuel temporaire.
+- Réapparition automatique après 2 secondes.
+- Retour à la position initiale sans recharger le monde.
+- Restauration des 5 points de vie, de la couleur et des contrôles.
+- Deux cycles consécutifs de mort et réapparition validés en jeu.
+- Stamina maximale de 100 points.
+- Sprint maintenu avec `Maj` au clavier et `A` sur manette Xbox.
+- Vitesse de sprint de 450 pixels par seconde.
+- Consommation de 30 points de stamina par seconde pendant le sprint.
+- Régénération de 20 points de stamina par seconde après relâchement du sprint.
+- Sprint et régénération de stamina validés au clavier et à la manette.
+- Esquive avec `Espace` au clavier et `B` sur manette Xbox.
+- Esquive consommant 25 points de stamina.
+- Direction d’esquive verrouillée pendant 0,2 seconde.
+- Invulnérabilité temporaire pendant l’esquive.
+- Esquive, coût, récupération et invulnérabilité validés en jeu.
+- HUD minimal affichant la vie au-dessus de la stamina dans le coin supérieur gauche.
+- Barres de vie et de stamina synchronisées et validées en jeu.
+- Collision du joueur alignée sur son visuel temporaire de 40 × 40 pixels.
+- Mode de mouvement `FLOATING` validé pour des collisions top-down identiques dans les quatre directions.
+- Problème de contact persistant sous le `Chaser` corrigé et validé en jeu.
+- L’attaque du joueur ignore son propre corps.
+- Désactivation différée de l’`AttackArea` à la mort, sans erreur pendant les signaux physiques.
+- Orientation de l’attaque avec le stick droit de la manette Xbox.
+- Déplacement au stick gauche et visée indépendante au stick droit validés en jeu.
+- Visée à la souris conservée lorsque le stick droit est au repos.
+
+### Monde de test
+
+- Scène `World/world.tscn`.
+- Terrain temporaire de 2000 × 2000 pixels.
+- Quatre limites physiques.
+- Joueur instancié.
+- Cible d’entraînement instanciée.
+- Premier ennemi mobile instancié.
+- Quatre obstacles temporaires ajoutés pour structurer les tests de déplacement et de collision.
+- Surface navigable précalculée autour des quatre obstacles temporaires.
+
+### Cible d’entraînement
+
+- Scène `Enemies/target_dummy.tscn`.
+- Collision avec le joueur.
+- 3 points de vie.
+- Flash blanc lorsqu’elle reçoit un coup.
+- Destruction après trois attaques.
+
+### Composants partagés
+
+- Scène `Components/health_component.tscn`.
+- Script `Components/Scripts/health_component.gd`.
+- Gestion réutilisable de la vie maximale et actuelle.
+- Signaux `damaged` et `died`.
+- Composant validé sur `TargetDummy` et `Chaser`.
+
+### Premier ennemi mobile
+
+- Scène `Enemies/chaser.tscn`.
+- Script de poursuite créé.
+- Vitesse : 100 pixels par seconde.
+- Distance de détection : 350 pixels.
+- Distance d’arrêt : 60 pixels.
+- Référence au joueur assignée depuis la scène `World`.
+- Détection, poursuite et arrêt retestés avec succès après la réorganisation de `Enemies`.
+- 3 points de vie grâce à `HealthComponent`.
+- Flash blanc lorsqu’il reçoit un coup.
+- Destruction après trois attaques.
+- Zone d’attaque circulaire de 70 pixels.
+- 1 dégât immédiat lorsque le joueur entre à portée.
+- 1 dégât supplémentaire par seconde tant que le joueur reste à portée.
+- Arrêt des dégâts lorsque le joueur quitte la zone.
+- Navigation avec `NavigationAgent2D` autour des obstacles.
+- Surface navigable utilisant une marge de 28 pixels pour un ennemi de 40 × 40 pixels.
+- Tolérance de 12 pixels pour atteindre les points du chemin.
+- Contournement des coins et reprise de la poursuite validés en jeu.
+- Portée d’attaque réduite à 30 pixels et distance d’arrêt ajustée à 50 pixels.
+- Portée de mêlée et dégâts retestés sans erreur visible.
+
+### Premier objectif de démonstration
+
+- Node `DemoObjective` avec un script dédié.
+- Affichage de l’objectif demandant de vaincre le `Chaser`.
+- Signal `defeated` émis par le `Chaser` avant sa suppression.
+- Affichage de `Objectif accompli !` après sa défaite.
+- Première boucle de démonstration validée en jeu.
+
+### Architecture
+
+- Organisation principale par domaine :
+  - `Player/`
+  - `Enemies/`
+  - `World/`
+  - `Items/`
+  - `UI/`
+  - `Assets/`
+  - `Components/`
+- Les domaines `Player` et `Enemies` utilisent actuellement :
+  - `Animations/`
+  - `Assets/`
+  - `Scripts/`
+  - scènes principales à la racine du domaine.
+- Les scripts et leurs fichiers `.uid` sont déplacés ensemble.
+
+### Contrôle de version
+
+- Dépôt Git initialisé à la racine du projet.
+- Fichiers générés dans `.godot/` ignorés.
+- Premier commit stable du prototype préparé après validation de la boucle jouable.
+
+## En cours
+
+- Préparer l’audit documentaire servant de base à `AGENTS.md v2`.
+
+## Prochaine étape prévue
+
+- préparer l’audit documentaire servant de base à `AGENTS.md v2` ;
+- créer ou restructurer `AGENTS.md v2` uniquement après validation explicite.
+
+## Fonctionnalités prévues plus tard
+
+- Animations du joueur et des ennemis.
+- Visuels définitifs ou temporaires plus élaborés.
+- Obstacles et carte plus structurée.
+- Plusieurs types d’ennemis.
+- Interactions simples.
+- Petit objectif de démonstration.
+- Transitions entre zones.
+- Inventaire et équipement.
+- Quêtes et progression du monde.
+- Sauvegarde.
+
+## Décisions techniques importantes
+
+- Utiliser Godot 4 et GDScript.
+- Utiliser `CharacterBody2D` pour le joueur et les ennemis mobiles.
+- Utiliser le mode de mouvement `FLOATING` des `CharacterBody2D` pour les déplacements top-down.
+- Utiliser les actions Input Map plutôt que lire directement les périphériques.
+- Conserver le support clavier et manette.
+- Utiliser `Input.get_vector()` pour normaliser le déplacement diagonal.
+- Exposer dans l’Inspecteur les valeurs destinées à être ajustées.
+- Utiliser une `Area2D` pour la zone d’attaque du joueur.
+- Utiliser `take_damage()` comme interface minimale pour recevoir des dégâts.
+- Utiliser la composition avec un `HealthComponent` partagé pour les entités possédant de la vie.
+- Garder les réactions visuelles et la suppression dans le script propre à chaque personnage.
+- Utiliser les signaux `damaged` et `died` pour communiquer les changements de vie.
+- Séparer la zone d’attaque physique du corps de l’ennemi.
+- Contrôler les dégâts répétés avec un `Timer`.
+- Utiliser un état `is_dead` pour bloquer le déplacement et l’attaque du joueur après sa mort.
+- Utiliser les actions Input Map `sprint` et `dodge` pour conserver le support clavier et manette.
+- Garder temporairement la stamina dans le script du joueur tant que sa complexité reste faible.
+- Utiliser un état `is_dodging` pour verrouiller la direction et ignorer les dégâts pendant l’esquive.
+- Utiliser des signaux pour synchroniser le HUD sans lui confier la logique de vie ou de stamina.
+- Utiliser un `CanvasLayer` afin que le HUD reste fixe pendant les déplacements de la caméra.
+- Arrêter le Tween de dégâts avant d’appliquer le retour visuel de mort.
+- Réinitialiser localement le joueur après sa mort sans recharger la scène `World`.
+- Assigner explicitement la cible du `Chaser` depuis la scène `World`.
+- Utiliser un `NodePath` exporté puis résolu avec `get_node_or_null()` lorsqu’une scène instanciée doit référencer un Node extérieur.
+- Utiliser `NavigationRegion2D`, `NavigationPolygon` et `NavigationAgent2D` pour le calcul de chemin local autour des obstacles.
+- Réserver le détourage manuel actuel au prototype ; pour les grandes cartes futures, privilégier le précalcul depuis les collisions et plusieurs régions de navigation adaptées aux secteurs.
+- Utiliser un Node `DemoObjective` dédié au premier objectif plutôt qu’un `QuestManager` global prématuré.
+- Éviter les Managers, singletons et abstractions prématurées.
+- Suivre l’architecture existante avant de proposer une organisation différente.
+- Travailler par petites étapes testées séparément.
+- Fermer les scènes Godot avant une modification externe lorsqu’un risque d’écrasement existe.
+- Relire sur disque tous les fichiers modifiés avant d’annoncer une modification terminée.
+
+## Problèmes connus et éléments à vérifier
+
+- Les visuels actuels sont uniquement des rectangles temporaires.
+- Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
+- Aucun dépôt Git n’est actuellement initialisé.
+- Les dossiers vides ne seront pas conservés par Git sans fichier de suivi lorsqu’un dépôt sera initialisé.
