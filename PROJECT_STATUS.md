@@ -148,7 +148,9 @@ La première boucle jouable, l’audit en lecture seule et la visée indépendan
 
 - Dépôt Git initialisé à la racine du projet.
 - Fichiers générés dans `.godot/` ignorés.
-- Premier commit stable du prototype préparé après validation de la boucle jouable.
+- Premier commit stable du prototype créé après validation de la boucle jouable.
+- Dépôt privé publié sur GitHub et branche locale `master` reliée à `origin/master`.
+- `README.md` ajouté pour présenter le prototype, ses commandes et son installation.
 
 ## En cours
 
@@ -211,5 +213,4 @@ La première boucle jouable, l’audit en lecture seule et la visée indépendan
 
 - Les visuels actuels sont uniquement des rectangles temporaires.
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
-- Aucun dépôt Git n’est actuellement initialisé.
-- Les dossiers vides ne seront pas conservés par Git sans fichier de suivi lorsqu’un dépôt sera initialisé.
+- Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
