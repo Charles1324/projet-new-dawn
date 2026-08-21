@@ -6,7 +6,7 @@ Dernière mise à jour : 2026-08-21
 
 Consolidation de la première boucle jouable et de la lisibilité du combat.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, son attaque lisible et les priorités de visée à la manette sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques et les priorités de visée à la manette sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
 
 ## Terminé
 
@@ -39,6 +39,12 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Ancien indicateur rouge d’attaque retiré après validation des animations.
 - Dégâts d’attaque configurables.
 - Zone d’attaque ajustée à 39 × 40 pixels et positionnée à 39,5 pixels du joueur.
+- Zone d’attaque activée pendant 0,15 seconde seulement à l’image d’impact de l’animation.
+- Impact de l’attaque immobile synchronisé avec l’image 4.
+- Impact de l’attaque en marche synchronisé avec l’image 2.
+- Impact de l’attaque en course synchronisé avec l’image 4.
+- Nouvelle attaque bloquée tant que l’animation précédente n’est pas terminée.
+- Synchronisation des attaques immobile, en marche et en course validée en jeu.
 - 5 points de vie grâce à `HealthComponent`.
 - Fonction `take_damage()` compatible avec les dégâts futurs.
 - Flash rouge du personnage lorsqu’il reçoit des dégâts.
@@ -184,7 +190,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape de consolidation après l’amélioration du `Chaser` et des commandes à la manette.
+- Choisir la prochaine petite étape de consolidation après la synchronisation des impacts du joueur et du `Chaser`.
 
 ## Prochaine étape prévue
 
@@ -223,6 +229,8 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Séparer la zone d’attaque physique du corps de l’ennemi.
 - Contrôler les dégâts répétés avec un `Timer`.
 - Synchroniser les dégâts d’une attaque ennemie avec l’image d’impact de son animation.
+- Synchroniser l’activation de la zone d’attaque du joueur avec une image propre à chaque animation.
+- Empêcher une nouvelle attaque du joueur de remplacer une animation d’attaque encore en cours.
 - Utiliser une minuterie à déclenchement unique pour la récupération entre les attaques du `Chaser`.
 - Utiliser un état `is_dead` pour bloquer le déplacement et l’attaque du joueur après sa mort.
 - Utiliser les actions Input Map `sprint` et `dodge` pour conserver le support clavier et manette.

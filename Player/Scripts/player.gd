@@ -11,6 +11,11 @@ const DIRECTION_ROWS := {
 	"right": 2,
 	"up": 3,
 }
+const ATTACK_HIT_FRAMES := {
+	"attack": 4,
+	"walk_attack": 2,
+	"run_attack": 4,
+}
 const IDLE_TEXTURE := preload(
 	"res://Assets/Prototype/Charactere/PNG/Sword/With_shadow/Sword_Idle_with_shadow.png"
 )
@@ -59,6 +64,8 @@ var dodge_time_remaining: float = 0.0
 var dodge_cooldown_remaining: float = 0.0
 var is_dodging: bool = false
 var is_attacking: bool = false
+var attack_hit_frame: int = 0
+var attack_has_hit: bool = false
 
 
 func _ready() -> void:
@@ -271,6 +278,9 @@ func set_stamina(new_stamina: float) -> void:
 
 
 func handle_attack() -> void:
+	if is_attacking:
+		return
+
 	var controller_attack_pressed := Input.is_action_just_pressed("controller_attack")
 	if not controller_attack_pressed and not Input.is_action_just_pressed("attack"):
 		return
@@ -281,8 +291,8 @@ func handle_attack() -> void:
 		else get_attack_direction()
 	)
 	attack_area.rotation = attack_direction.angle()
-	attack_area.monitoring = true
-	attack_timer.start()
+	attack_area.monitoring = false
+	attack_timer.stop()
 	play_attack_animation(attack_direction)
 
 
@@ -296,6 +306,8 @@ func play_attack_animation(attack_direction: Vector2) -> void:
 		)
 
 	is_attacking = true
+	attack_hit_frame = ATTACK_HIT_FRAMES[state_name]
+	attack_has_hit = false
 	var direction_name := get_direction_name(attack_direction)
 	animated_sprite.play("%s_%s" % [state_name, direction_name])
 
@@ -345,6 +357,17 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 
 	is_attacking = false
 	play_movement_animation(velocity, velocity.length() > movement_speed)
+
+
+func _on_animated_sprite_2d_frame_changed() -> void:
+	if not is_attacking or attack_has_hit:
+		return
+	if animated_sprite.frame != attack_hit_frame:
+		return
+
+	attack_has_hit = true
+	attack_area.monitoring = true
+	attack_timer.start()
 
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
