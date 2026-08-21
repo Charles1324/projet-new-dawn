@@ -1,12 +1,12 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-20
+Dernière mise à jour : 2026-08-21
 
 ## Étape actuelle
 
-Consolidation de la première boucle jouable après la restructuration documentaire.
+Consolidation de la première boucle jouable et de la lisibilité du combat.
 
-La première boucle jouable, l’audit en lecture seule, la visée indépendante au stick droit et la documentation v2 sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, son attaque lisible et les priorités de visée à la manette sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
 
 ## Terminé
 
@@ -19,9 +19,8 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
   - `move_down` : S + stick gauche bas ;
   - `move_left` : A + stick gauche gauche ;
   - `move_right` : D + stick gauche droite.
-- Action `attack` configurée :
-  - clic gauche de la souris ;
-  - R1/RB sur manette.
+- Action `attack` configurée pour le clic gauche de la souris.
+- Action `controller_attack` configurée pour R1/RB sur manette.
 
 ### Joueur
 
@@ -74,6 +73,9 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Orientation de l’attaque avec le stick droit de la manette Xbox.
 - Déplacement au stick gauche et visée indépendante au stick droit validés en jeu.
 - Visée à la souris conservée lorsque le stick droit est au repos.
+- Avec R1/RB, priorité de visée donnée au stick droit, puis au stick gauche lorsqu’il est le seul stick dirigé.
+- Avec R1/RB et les deux sticks au repos, attaque dans la dernière direction de déplacement.
+- Priorités de visée de l’attaque à la manette validées en jeu.
 
 ### Monde de test
 
@@ -113,13 +115,21 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Détection, poursuite et arrêt retestés avec succès après la réorganisation de `Enemies`.
 - 3 points de vie grâce à `HealthComponent`.
 - Flash blanc lorsqu’il reçoit un coup.
+- Apparence temporaire remplacée par le Slime 1 vert et bleu du pack de prototype.
+- Animations directionnelles de repos, marche, attaque, blessure et mort.
+- Animation de blessure interrompant l’attaque en préparation.
+- Animation de mort jouée avant la suppression du slime.
 - Destruction après trois attaques.
+- Collision physique ajustée à 22 × 22 pixels pour correspondre à la taille du slime.
 - Zone d’attaque circulaire d’un rayon de 42 pixels.
-- 1 dégât immédiat lorsque le joueur entre à portée.
-- 1 dégât supplémentaire par seconde tant que le joueur reste à portée.
-- Arrêt des dégâts lorsque le joueur quitte la zone.
+- Entrée dans la zone lançant l’animation d’attaque sans infliger de dégât immédiat.
+- Impact synchronisé avec l’image 6 de l’animation d’attaque.
+- Un seul dégât par animation d’attaque.
+- Dégât évité lorsque le joueur quitte la zone ou esquive avant l’image d’impact.
+- Délai de récupération de 1 seconde après l’animation avant l’attaque suivante.
+- Cycle d’attaque lisible et évitable validé en jeu.
 - Navigation avec `NavigationAgent2D` autour des obstacles.
-- Surface navigable utilisant une marge de 28 pixels pour un ennemi de 40 × 40 pixels.
+- Surface navigable conservant une marge de 28 pixels héritée de l’ancienne collision de 40 × 40 pixels.
 - Tolérance de 12 pixels pour atteindre les points du chemin.
 - Contournement des coins et reprise de la poursuite validés en jeu.
 - Portée d’attaque et distance d’arrêt ajustées à la collision positionnée aux pieds du joueur.
@@ -174,7 +184,7 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 
 ## En cours
 
-- Choisir la prochaine petite étape de consolidation du prototype.
+- Choisir la prochaine petite étape de consolidation après l’amélioration du `Chaser` et des commandes à la manette.
 
 ## Prochaine étape prévue
 
@@ -183,7 +193,7 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 
 ## Fonctionnalités prévues plus tard
 
-- Animations des ennemis.
+- Animations des futurs types d’ennemis.
 - Visuels définitifs ou temporaires plus élaborés.
 - Obstacles et carte plus structurée.
 - Tri visuel dynamique selon l’axe Y pour afficher correctement le joueur, les personnages et les éléments de décor devant ou derrière les obstacles selon leur position au sol.
@@ -201,6 +211,8 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Utiliser le mode de mouvement `FLOATING` des `CharacterBody2D` pour les déplacements top-down.
 - Utiliser les actions Input Map plutôt que lire directement les périphériques.
 - Conserver le support clavier et manette.
+- Séparer les actions d’attaque souris et manette lorsque leur logique de visée diffère.
+- Pour l’attaque avec R1/RB, utiliser le stick droit en priorité, puis le stick gauche, puis la dernière direction de déplacement.
 - Utiliser `Input.get_vector()` pour normaliser le déplacement diagonal.
 - Exposer dans l’Inspecteur les valeurs destinées à être ajustées.
 - Utiliser une `Area2D` pour la zone d’attaque du joueur.
@@ -210,6 +222,8 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 - Utiliser les signaux `damaged` et `died` pour communiquer les changements de vie.
 - Séparer la zone d’attaque physique du corps de l’ennemi.
 - Contrôler les dégâts répétés avec un `Timer`.
+- Synchroniser les dégâts d’une attaque ennemie avec l’image d’impact de son animation.
+- Utiliser une minuterie à déclenchement unique pour la récupération entre les attaques du `Chaser`.
 - Utiliser un état `is_dead` pour bloquer le déplacement et l’attaque du joueur après sa mort.
 - Utiliser les actions Input Map `sprint` et `dodge` pour conserver le support clavier et manette.
 - Garder temporairement la stamina dans le script du joueur tant que sa complexité reste faible.
@@ -231,6 +245,7 @@ La première boucle jouable, l’audit en lecture seule, la visée indépendante
 
 ## Problèmes connus et éléments à vérifier
 
-- Les ennemis, obstacles et terrains utilisent encore des formes temporaires.
+- La cible d’entraînement, les obstacles et le terrain utilisent encore des formes temporaires.
+- Le `NavigationAgent2D` du `Chaser` conserve un rayon de 20 pixels et la surface navigable une marge de 28 pixels malgré sa collision physique réduite à 22 × 22 pixels ; cet espace supplémentaire fonctionne actuellement, mais devra être réévalué si le passage près des obstacles paraît trop large.
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.

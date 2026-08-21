@@ -271,10 +271,15 @@ func set_stamina(new_stamina: float) -> void:
 
 
 func handle_attack() -> void:
-	if not Input.is_action_just_pressed("attack"):
+	var controller_attack_pressed := Input.is_action_just_pressed("controller_attack")
+	if not controller_attack_pressed and not Input.is_action_just_pressed("attack"):
 		return
 
-	var attack_direction := get_attack_direction()
+	var attack_direction := (
+		get_controller_attack_direction()
+		if controller_attack_pressed
+		else get_attack_direction()
+	)
 	attack_area.rotation = attack_direction.angle()
 	attack_area.monitoring = true
 	attack_timer.start()
@@ -306,6 +311,28 @@ func get_attack_direction() -> Vector2:
 		return controller_aim.normalized()
 
 	return global_position.direction_to(get_global_mouse_position())
+
+
+func get_controller_attack_direction() -> Vector2:
+	var controller_aim := Input.get_vector(
+		"aim_left",
+		"aim_right",
+		"aim_up",
+		"aim_down"
+	)
+	if controller_aim != Vector2.ZERO:
+		return controller_aim.normalized()
+
+	var controller_movement := Input.get_vector(
+		"move_left",
+		"move_right",
+		"move_up",
+		"move_down"
+	)
+	if controller_movement != Vector2.ZERO:
+		return controller_movement.normalized()
+
+	return last_movement_direction
 
 
 func _on_attack_timer_timeout() -> void:
