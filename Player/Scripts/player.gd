@@ -46,12 +46,18 @@ const RUN_ATTACK_TEXTURE := preload(
 @export var dodge_speed: float = 900.0
 @export var dodge_duration: float = 0.2
 @export var dodge_cooldown: float = 0.5
+@export var attack_camera_shake_strength: float = 3.0
+@export var damage_camera_shake_strength: float = 5.0
+@export var camera_shake_duration: float = 0.1
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_timer: Timer = $AttackTimer
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var camera: Camera2D = $Camera2D
 @onready var respawn_timer: Timer = $RespawnTimer
+@onready var sword_whoosh_audio: AudioStreamPlayer2D = $SwordWhooshAudio
+@onready var sword_hit_audio: AudioStreamPlayer2D = $SwordHitAudio
 
 var default_modulate: Color
 var is_dead: bool = false
@@ -66,6 +72,7 @@ var is_dodging: bool = false
 var is_attacking: bool = false
 var attack_hit_frame: int = 0
 var attack_has_hit: bool = false
+var camera_shake_tween: Tween
 
 
 func _ready() -> void:
@@ -310,6 +317,7 @@ func play_attack_animation(attack_direction: Vector2) -> void:
 	attack_has_hit = false
 	var direction_name := get_direction_name(attack_direction)
 	animated_sprite.play("%s_%s" % [state_name, direction_name])
+	sword_whoosh_audio.play()
 
 
 func get_attack_direction() -> Vector2:
@@ -376,6 +384,8 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 
 	if body.has_method("take_damage"):
 		body.call("take_damage", attack_damage)
+		sword_hit_audio.play()
+		shake_camera(attack_camera_shake_strength)
 
 
 func take_damage(damage: int) -> void:
@@ -387,9 +397,45 @@ func take_damage(damage: int) -> void:
 
 func _on_health_component_damaged(_damage: int) -> void:
 	animated_sprite.modulate = Color(1.0, 0.35, 0.35, 1.0)
+	shake_camera(damage_camera_shake_strength)
 
 	damage_tween = create_tween()
 	damage_tween.tween_property(animated_sprite, "modulate", default_modulate, 0.1)
+
+
+func shake_camera(strength: float) -> void:
+	if strength <= 0.0 or camera_shake_duration <= 0.0:
+		return
+	if is_instance_valid(camera_shake_tween):
+		camera_shake_tween.kill()
+
+	var step_duration := camera_shake_duration / 4.0
+	camera.offset = Vector2.ZERO
+	camera_shake_tween = create_tween()
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		Vector2(strength, -strength),
+		step_duration
+	)
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		Vector2(-strength, strength),
+		step_duration
+	)
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		Vector2(strength * 0.5, strength * 0.5),
+		step_duration
+	)
+	camera_shake_tween.tween_property(
+		camera,
+		"offset",
+		Vector2.ZERO,
+		step_duration
+	)
 
 
 func _on_health_component_died() -> void:

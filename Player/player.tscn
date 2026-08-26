@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://2agmqv22o58c" path="res://Player/Scripts/player.gd" id="1_l8h54"]
 [ext_resource type="PackedScene" path="res://Components/health_component.tscn" id="2_health_component"]
+[ext_resource type="AudioStream" path="res://Assets/Prototype/Audio/Generated/prototype_sword_whoosh.wav" id="3_sword_whoosh"]
+[ext_resource type="AudioStream" path="res://Assets/Prototype/Audio/Generated/prototype_sword_hit.wav" id="4_sword_hit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u2d4l"]
 size = Vector2(26, 23)
@@ -40,6 +42,14 @@ max_health = 5
 [node name="RespawnTimer" type="Timer" parent="." unique_id=1344083788]
 wait_time = 2.0
 one_shot = true
+
+[node name="SwordWhooshAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sword_whoosh")
+volume_db = -6.0
+
+[node name="SwordHitAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_sword_hit")
+volume_db = -6.0
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="frame_changed" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_frame_changed"]

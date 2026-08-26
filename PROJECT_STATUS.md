@@ -1,12 +1,12 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-21
+Dernière mise à jour : 2026-08-26
 
 ## Étape actuelle
 
 Consolidation de la première boucle jouable et de la lisibilité du combat.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques et les priorités de visée à la manette sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat et le tri visuel selon l’axe Y sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
 
 ## Terminé
 
@@ -82,6 +82,14 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Avec R1/RB, priorité de visée donnée au stick droit, puis au stick gauche lorsqu’il est le seul stick dirigé.
 - Avec R1/RB et les deux sticks au repos, attaque dans la dernière direction de déplacement.
 - Priorités de visée de l’attaque à la manette validées en jeu.
+- Légère secousse de caméra lorsqu’une attaque touche une cible.
+- Secousse de caméra plus forte lorsque le joueur reçoit des dégâts.
+- Intensités et durée des secousses ajustables dans l’Inspecteur.
+- Secousses de caméra validées en jeu.
+- Son temporaire de mouvement d’épée joué au lancement de chaque attaque.
+- Son temporaire d’impact joué uniquement lorsqu’une attaque touche une cible.
+- Sons procéduraux du prototype isolés et documentés dans `Assets/Prototype/Audio/Generated/`.
+- Premiers retours sonores du combat validés comme placeholders du prototype.
 
 ### Monde de test
 
@@ -93,6 +101,9 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Premier ennemi mobile instancié.
 - Quatre obstacles temporaires ajoutés pour structurer les tests de déplacement et de collision.
 - Surface navigable précalculée autour des quatre obstacles temporaires.
+- Tri visuel dynamique selon l’axe Y activé pour le joueur, la cible, le `Chaser` et les obstacles.
+- Terrain conservé derrière les éléments de gameplay avec un `z_index` dédié.
+- Passage du joueur et du `Chaser` devant et derrière les obstacles validé en jeu.
 
 ### Cible d’entraînement
 
@@ -190,7 +201,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape de consolidation après la synchronisation des impacts du joueur et du `Chaser`.
+- Choisir la prochaine petite étape de consolidation après la validation du tri visuel selon l’axe Y.
 
 ## Prochaine étape prévue
 
@@ -200,9 +211,10 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 ## Fonctionnalités prévues plus tard
 
 - Animations des futurs types d’ennemis.
+- Animation dédiée à l’esquive pour remplacer l’animation de course utilisée temporairement.
+- Sons définitifs destinés à remplacer les WAV procéduraux du prototype.
 - Visuels définitifs ou temporaires plus élaborés.
 - Obstacles et carte plus structurée.
-- Tri visuel dynamique selon l’axe Y pour afficher correctement le joueur, les personnages et les éléments de décor devant ou derrière les obstacles selon leur position au sol.
 - Plusieurs types d’ennemis.
 - Interactions simples.
 - Transitions entre zones.
@@ -231,6 +243,8 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Synchroniser les dégâts d’une attaque ennemie avec l’image d’impact de son animation.
 - Synchroniser l’activation de la zone d’attaque du joueur avec une image propre à chaque animation.
 - Empêcher une nouvelle attaque du joueur de remplacer une animation d’attaque encore en cours.
+- Déclencher une légère secousse de caméra uniquement lorsqu’une attaque touche une cible et une secousse plus forte lorsque le joueur subit des dégâts.
+- Isoler les sons temporaires générés dans `Assets/Prototype/Audio/Generated/` avec le préfixe `prototype_` et une documentation dédiée afin de faciliter leur remplacement futur.
 - Utiliser une minuterie à déclenchement unique pour la récupération entre les attaques du `Chaser`.
 - Utiliser un état `is_dead` pour bloquer le déplacement et l’attaque du joueur après sa mort.
 - Utiliser les actions Input Map `sprint` et `dodge` pour conserver le support clavier et manette.
@@ -244,6 +258,8 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Utiliser un `NodePath` exporté puis résolu avec `get_node_or_null()` lorsqu’une scène instanciée doit référencer un Node extérieur.
 - Utiliser `NavigationRegion2D`, `NavigationPolygon` et `NavigationAgent2D` pour le calcul de chemin local autour des obstacles.
 - Réserver le détourage manuel actuel au prototype ; pour les grandes cartes futures, privilégier le précalcul depuis les collisions et plusieurs régions de navigation adaptées aux secteurs.
+- Activer le tri Y sur les groupes visuels concernés et placer l’origine des futurs décors à leur base pour obtenir un ordre d’affichage cohérent avec leur position au sol.
+- Conserver le terrain sur un `z_index` inférieur afin qu’il ne participe pas au tri des personnages et des obstacles.
 - Utiliser un Node `DemoObjective` dédié au premier objectif plutôt qu’un `QuestManager` global prématuré.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
@@ -257,3 +273,4 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Le `NavigationAgent2D` du `Chaser` conserve un rayon de 20 pixels et la surface navigable une marge de 28 pixels malgré sa collision physique réduite à 22 × 22 pixels ; cet espace supplémentaire fonctionne actuellement, mais devra être réévalué si le passage près des obstacles paraît trop large.
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
+- Les sons de combat actuels sont des placeholders procéduraux conçus uniquement pour le prototype et devront être remplacés par des sons définitifs.
