@@ -35,6 +35,7 @@ func _ready() -> void:
 		or not quest_giver.has_signal("interacted")
 		or not quest_giver.has_method("show_message")
 		or not quest_giver.has_method("repeat_last_message")
+		or not quest_giver.has_method("set_quest_marker")
 		or not quest_giver.has_method("enable_interaction")
 	):
 		push_error("DemoObjective: le PNJ ou son interface est invalide.")
@@ -42,6 +43,7 @@ func _ready() -> void:
 
 	chaser.connect("defeated", _on_chaser_defeated)
 	quest_giver.connect("interacted", _on_quest_giver_interacted)
+	quest_giver.call("set_quest_marker", "!")
 	hud.call("show_objective", "Objectif : parler au villageois")
 
 
@@ -56,6 +58,7 @@ func _on_quest_giver_interacted() -> void:
 				complete_objective()
 			else:
 				objective_state = ObjectiveState.ACTIVE
+				quest_giver.call("set_quest_marker", "")
 				quest_giver.call(
 					"show_message",
 					"Un slime rôde près d’ici.\nPeux-tu t’en débarrasser ?"
@@ -79,10 +82,12 @@ func _on_chaser_defeated() -> void:
 		return
 
 	objective_state = ObjectiveState.READY_TO_TURN_IN
+	quest_giver.call("set_quest_marker", "?")
 	quest_giver.call("enable_interaction")
 	hud.call("show_objective", "Objectif : retourner voir le villageois")
 
 
 func complete_objective() -> void:
 	objective_state = ObjectiveState.COMPLETED
+	quest_giver.call("set_quest_marker", "")
 	hud.call("show_objective_completed", "Quête accomplie !")

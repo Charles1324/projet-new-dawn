@@ -6,7 +6,7 @@ Dernière mise à jour : 2026-08-29
 
 Consolidation de la première boucle jouable.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser` et la première boucle complète de quête avec un PNJ sont validés. La prochaine petite étape de la première démo doit être choisie.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ et ses marqueurs de progression sont validés. La prochaine petite étape de la première démo doit être choisie.
 
 ## Terminé
 
@@ -173,6 +173,10 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Délai anti-spam de 0,25 seconde entre deux interactions, ajustable dans l’Inspecteur.
 - Répétitions automatiques d’une touche maintenue ignorées.
 - Signal `interacted` émis à chaque interaction acceptée par le délai anti-spam.
+- Marqueur `!` jaune-or affiché lorsqu’une nouvelle quête est disponible.
+- Marqueur `?` jaune-or affiché lorsque la quête peut être remise.
+- Marqueur masqué pendant l’objectif de combat et après la remise de la quête.
+- Hauteur des marqueurs ajustée manuellement dans Godot et validée en jeu.
 - Interaction validée au clavier, à la souris et à la manette.
 
 ### Premier objectif de démonstration
@@ -181,6 +185,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Objectif initial demandant de parler au villageois.
 - Activation de l’objectif demandant de vaincre le `Chaser` après l’interaction avec le PNJ.
 - États `NOT_STARTED`, `ACTIVE`, `READY_TO_TURN_IN` et `COMPLETED` pour suivre cette courte progression.
+- Synchronisation du marqueur du PNJ avec chacun des quatre états de l’objectif.
 - Affichage de l’objectif demandant de retourner voir le villageois après la défaite du `Chaser`.
 - Seconde interaction avec le PNJ nécessaire pour remettre la quête.
 - Défaite du `Chaser` avant la conversation prise en compte sans perdre la progression.
@@ -294,6 +299,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Utiliser le signal `interacted` du PNJ pour laisser `DemoObjective` gérer la progression de cette quête de démonstration.
 - Conserver une dépendance explicite vers le joueur dans la scène du PNJ avec un `NodePath` exporté.
 - Utiliser un `MessageTimer` pour limiter la durée d’affichage des dialogues et un `InteractionCooldownTimer` séparé pour prévenir le spam sans bloquer l’interaction pendant plusieurs secondes.
+- Utiliser `set_quest_marker()` comme interface minimale pour laisser `DemoObjective` contrôler le marqueur sans transférer la logique de quête au PNJ.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.

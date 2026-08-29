@@ -9,6 +9,7 @@ signal interacted
 @export_range(0.1, 1.0, 0.05) var interaction_cooldown: float = 0.25
 
 @onready var player: CharacterBody2D = get_node_or_null(player_path) as CharacterBody2D
+@onready var quest_marker: Label = $QuestMarker
 @onready var interaction_prompt: Label = $InteractionPrompt
 @onready var message_timer: Timer = $MessageTimer
 @onready var interaction_cooldown_timer: Timer = $InteractionCooldownTimer
@@ -51,6 +52,11 @@ func repeat_last_message() -> void:
 	interaction_prompt.text = last_message
 	if player_in_range:
 		interaction_prompt.show()
+
+
+func set_quest_marker(marker_text: String) -> void:
+	quest_marker.text = marker_text
+	quest_marker.visible = not marker_text.is_empty()
 
 
 func enable_interaction() -> void:
