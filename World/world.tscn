@@ -140,11 +140,9 @@ target_path = NodePath("../Player")
 
 [node name="QuestGiver" parent="." instance=ExtResource("6_quest_giver")]
 position = Vector2(120, 120)
-player_path = NodePath("../Player")
 
 [node name="ReadableSign" parent="." instance=ExtResource("7_readable_sign")]
 position = Vector2(-120, 120)
-player_path = NodePath("../Player")
 hud_path = NodePath("../PlayerHUD")
 
 [node name="PlayerHUD" parent="." unique_id=1434567836 instance=ExtResource("4_player_hud")]

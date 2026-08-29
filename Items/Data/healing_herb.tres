@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Items/Scripts/item_data.gd" id="1_item_data"]
+[ext_resource type="Texture2D" path="res://Assets/Prototype/Items/PNG/Separately/Icon73_1_2.png" id="2_healing_herb_icon"]
+
+[resource]
+resource_name = "HealingHerb"
+script = ExtResource("1_item_data")
+item_id = &"healing_herb"
+display_name = "Herbe médicinale"
+description = "Une plante commune utilisée pour préparer des soins."
+icon = ExtResource("2_healing_herb_icon")
+max_stack_size = 20

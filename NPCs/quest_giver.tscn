@@ -55,9 +55,5 @@ text = "E / X : Interagir"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InteractionCooldownTimer" type="Timer" parent="." unique_id=406282114]
-wait_time = 0.25
-one_shot = true
-
 [connection signal="body_entered" from="InteractionArea" to="." method="_on_interaction_area_body_entered"]
 [connection signal="body_exited" from="InteractionArea" to="." method="_on_interaction_area_body_exited"]

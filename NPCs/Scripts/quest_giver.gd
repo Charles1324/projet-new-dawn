@@ -4,35 +4,23 @@ extends StaticBody2D
 signal interacted
 
 
-@export_node_path("CharacterBody2D") var player_path: NodePath
-@export_range(0.1, 1.0, 0.05) var interaction_cooldown: float = 0.25
-
-@onready var player: CharacterBody2D = get_node_or_null(player_path) as CharacterBody2D
 @onready var quest_marker: Label = $QuestMarker
 @onready var interaction_prompt: Label = $InteractionPrompt
-@onready var interaction_cooldown_timer: Timer = $InteractionCooldownTimer
 
-var player_in_range: bool = false
+var interaction_controller: InteractionController
 
 
 func _ready() -> void:
-	if not is_instance_valid(player):
-		push_error("QuestGiver: le chemin du joueur est invalide.")
 	interaction_prompt.hide()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not player_in_range or not interaction_cooldown_timer.is_stopped():
-		return
-	if not event.is_action_pressed("interact"):
-		return
-	if event is InputEventKey and (event as InputEventKey).echo:
-		return
-
-	interaction_cooldown_timer.start(interaction_cooldown)
+func interact() -> void:
 	interaction_prompt.hide()
 	interacted.emit()
-	get_viewport().set_input_as_handled()
+
+
+func set_interaction_selected(is_selected: bool) -> void:
+	interaction_prompt.visible = is_selected
 
 
 func set_quest_marker(marker_text: String) -> void:
@@ -42,23 +30,29 @@ func set_quest_marker(marker_text: String) -> void:
 
 func enable_interaction() -> void:
 	interaction_prompt.text = "E / X : Interagir"
-	if player_in_range:
+	if (
+		is_instance_valid(interaction_controller)
+		and interaction_controller.is_interactable_selected(self)
+	):
 		interaction_prompt.show()
 
 
 func _on_interaction_area_body_entered(body: Node2D) -> void:
-	if body != player:
+	var controller := body.get_node_or_null("InteractionController") as InteractionController
+	if not is_instance_valid(controller):
 		return
 
-	player_in_range = true
+	interaction_controller = controller
 	interaction_prompt.text = "E / X : Interagir"
-	interaction_prompt.show()
+	interaction_controller.register_interactable(self)
 
 
 func _on_interaction_area_body_exited(body: Node2D) -> void:
-	if body != player:
+	var controller := body.get_node_or_null("InteractionController") as InteractionController
+	if controller != interaction_controller:
 		return
 
-	player_in_range = false
+	interaction_controller.unregister_interactable(self)
+	interaction_controller = null
 	interaction_prompt.hide()
 	interaction_prompt.text = "E / X : Interagir"

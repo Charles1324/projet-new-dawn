@@ -4,9 +4,9 @@ Dernière mise à jour : 2026-08-29
 
 ## Étape actuelle
 
-Consolidation de la première boucle jouable.
+Fondations du premier inventaire.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ, ses marqueurs, une fenêtre de dialogue modale, une première récompense et un premier panneau lisible sont validés. La prochaine petite étape de la première démo doit être choisie.
+La première boucle jouable, la première boucle complète de quête, sa récompense, le texte progressif des dialogues et les premières interactions sont validés. La sélection centralisée des interactions et la première définition d’objet préparent maintenant un inventaire minimal, construit par petites étapes.
 
 ## Terminé
 
@@ -121,6 +121,13 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Gestion réutilisable de la vie maximale et actuelle.
 - Signaux `damaged` et `died`.
 - Composant validé sur `TargetDummy` et `Chaser`.
+- Script `Components/Scripts/interaction_controller.gd` ajouté au joueur.
+- Enregistrement des objets interactifs actuellement à portée.
+- Sélection automatique de l’interaction la plus proche.
+- Une seule écoute de l’action `interact` pour éviter les déclenchements multiples.
+- Délai anti-spam commun de 0,25 seconde et répétitions automatiques du clavier ignorées.
+- Affichage limité au message de l’interaction sélectionnée.
+- PNJ et panneau migrés vers cette sélection centralisée et validés en jeu.
 
 ### Premier ennemi mobile
 
@@ -166,7 +173,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - `Area2D` détectant la proximité du joueur.
 - Rayon d’interaction réduit à 43 pixels après ajustement dans Godot.
 - Affichage de `E / X : Interagir` lorsque le joueur est à portée.
-- Délai anti-spam de 0,25 seconde entre deux interactions, ajustable dans l’Inspecteur.
+- Délai anti-spam de 0,25 seconde fourni par l’`InteractionController` du joueur.
 - Répétitions automatiques d’une touche maintenue ignorées.
 - Signal `interacted` émis à chaque interaction acceptée par le délai anti-spam.
 - Marqueur `!` jaune-or affiché lorsqu’une nouvelle quête est disponible.
@@ -187,7 +194,11 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Ancien message temporaire au-dessus du PNJ et son `MessageTimer` retirés.
 - Dialogue de demande, dialogue de remerciement et dialogue spécial lorsque le slime a déjà été vaincu.
 - Répétition du dialogue correspondant pendant la quête et après sa remise.
+- Affichage progressif du texte à 45 caractères par seconde par défaut, ajustable dans l’Inspecteur.
+- Première pression sur `E` ou `X` affichant immédiatement le reste d’une page encore en cours d’écriture.
+- Pression suivante conservée pour continuer ou fermer une page entièrement affichée.
 - Fenêtre de dialogue validée au clavier et à la manette sans erreur en jeu.
+- Texte progressif et affichage immédiat d’une page validés sans erreur en jeu.
 
 ### Premier panneau lisible
 
@@ -198,7 +209,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Collision physique ajustée à 26 × 26 pixels et positionnée à `(0, 5)`.
 - `Area2D` d’interaction avec un rayon de 41 pixels positionné à `(0, 7)`.
 - Affichage de `E / X : Lire` lorsque le joueur est à portée.
-- Délai anti-spam de 0,25 seconde et répétitions automatiques du clavier ignorées.
+- Délai anti-spam et sélection fournis par l’`InteractionController` du joueur.
 - Deux pages de texte ajustables dans l’Inspecteur.
 - Réutilisation de la fenêtre de dialogue modale avec le locuteur `Panneau`.
 - Lecture indépendante ne modifiant aucun état de quête.
@@ -224,6 +235,17 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Même récompense accordée lorsque le slime a été vaincu avant la première conversation avec le PNJ.
 - Boucle `parler → accepter → vaincre → revenir → remettre` validée en jeu.
 - Récompense de quête et mise à jour immédiate des barres du HUD validées en jeu.
+
+### Premières fondations de l’inventaire
+
+- Nouveaux packs temporaires d’icônes d’objets et d’interface ajoutés dans `Assets/Prototype/Items/` et `Assets/Prototype/UI/` avec leurs licences.
+- Script `Items/Scripts/item_data.gd` définissant la ressource `ItemData`.
+- Données minimales d’un objet : identifiant, nom affiché, description, icône et quantité maximale par pile.
+- Première ressource `Items/Data/healing_herb.tres` représentant une Herbe médicinale.
+- Icône verte 73 de 32 × 32 pixels assignée à l’Herbe médicinale.
+- Quantité maximale de 20 unités par pile.
+- Ressource inspectée dans Godot sans erreur.
+- Aucun stockage, ramassage ou effet de soin ajouté pour le moment.
 
 ### Architecture
 
@@ -268,12 +290,13 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape après la validation de la quête, de sa première récompense, de la fenêtre de dialogue et du premier panneau lisible.
+- Construire le premier inventaire minimal à partir de `ItemData` et de la sélection centralisée des interactions.
 
 ## Prochaine étape prévue
 
-- définir avec l’utilisateur s’il faut améliorer la présentation visuelle du dialogue, enrichir légèrement la récompense ou tester une autre interaction simple ;
-- développer cette priorité par une petite étape testable avant de poursuivre.
+- ajouter un stockage limité au joueur avec gestion des piles ;
+- placer une Herbe médicinale au sol et la ramasser volontairement avec `E` ou `X` ;
+- afficher ensuite le contenu dans une première fenêtre d’inventaire simple.
 
 ## Fonctionnalités prévues plus tard
 
@@ -285,7 +308,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Plusieurs types d’ennemis.
 - Autres interactions simples.
 - Transitions entre zones.
-- Inventaire et équipement.
+- Équipement et utilisation des objets.
 - Quêtes et progression du monde.
 - Sauvegarde.
 
@@ -330,17 +353,18 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Conserver le terrain sur un `z_index` inférieur afin qu’il ne participe pas au tri des personnages et des obstacles.
 - Utiliser un Node `DemoObjective` dédié au premier objectif plutôt qu’un `QuestManager` global prématuré.
 - Utiliser le signal `interacted` du PNJ pour laisser `DemoObjective` gérer la progression de cette quête de démonstration.
-- Conserver une dépendance explicite vers le joueur dans la scène du PNJ avec un `NodePath` exporté.
-- Utiliser un `InteractionCooldownTimer` pour prévenir le spam au démarrage d’une interaction.
+- Laisser les `Area2D` des objets interactifs récupérer l’`InteractionController` sur le joueur détecté, sans conserver de `NodePath` direct vers le joueur.
+- Centraliser le délai anti-spam dans l’`InteractionController` plutôt que le dupliquer dans chaque objet interactif.
 - Utiliser `set_quest_marker()` comme interface minimale pour laisser `DemoObjective` contrôler le marqueur sans transférer la logique de quête au PNJ.
 - Garder le texte et les transitions de cette quête de démonstration dans `DemoObjective` tant qu’un système générique de dialogue ou de quêtes n’est pas justifié.
 - Garder la première récompense directement dans `DemoObjective` tant qu’aucun inventaire, système d’expérience ou autre type de récompense ne justifie un système partagé.
 - Accorder la récompense seulement lors du passage définitif de l’objectif à l’état `COMPLETED` afin d’empêcher son obtention répétée.
 - Mettre l’arbre de scène en pause pendant un dialogue modal et garder le `PlayerHUD` en mode de traitement permanent pour recevoir `E` et `X` pendant cette pause.
 - Conserver la distinction entre l’état réel du monde et l’information possédée par un PNJ lorsque cela produit un comportement compréhensible.
-- Conserver temporairement les interactions du PNJ et du panneau dans leurs scripts respectifs malgré leurs petites parties communes.
-- Réévaluer un composant ou un système de sélection partagé lorsqu’un troisième type d’interaction apparaît ou lorsque plusieurs zones d’interaction peuvent se chevaucher.
-- Ne pas extraire un composant qui supprimerait seulement quelques lignes sans résoudre la sélection de l’interaction pertinente.
+- Centraliser la sélection et l’entrée des interactions dans un `InteractionController` attaché au joueur dès qu’un troisième type d’interaction devient concret.
+- Laisser chaque objet interactif conserver son action et son message, tandis que le contrôleur choisit uniquement l’objet le plus proche.
+- Utiliser des ressources `ItemData` pour séparer les données des objets de leur futur ramassage, stockage et utilisation.
+- Commencer avec les seules propriétés d’objet réellement nécessaires au premier inventaire et reporter les effets, raretés, prix et équipements.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.
@@ -354,3 +378,4 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
 - Les sons de combat actuels sont des placeholders procéduraux conçus uniquement pour le prototype et devront être remplacés par des sons définitifs.
+- La sélection de l’interaction la plus proche doit encore être testée avec plusieurs zones réellement superposées, notamment lors de l’ajout des objets au sol.
