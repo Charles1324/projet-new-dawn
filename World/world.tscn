@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://UI/player_hud.tscn" id="4_player_hud"]
 [ext_resource type="Script" path="res://World/Scripts/demo_objective.gd" id="5_demo_objective"]
 [ext_resource type="PackedScene" path="res://NPCs/quest_giver.tscn" id="6_quest_giver"]
+[ext_resource type="PackedScene" path="res://World/Interactables/readable_sign.tscn" id="7_readable_sign"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(2000, 40)
@@ -140,6 +141,11 @@ target_path = NodePath("../Player")
 [node name="QuestGiver" parent="." instance=ExtResource("6_quest_giver")]
 position = Vector2(120, 120)
 player_path = NodePath("../Player")
+
+[node name="ReadableSign" parent="." instance=ExtResource("7_readable_sign")]
+position = Vector2(-120, 120)
+player_path = NodePath("../Player")
+hud_path = NodePath("../PlayerHUD")
 
 [node name="PlayerHUD" parent="." unique_id=1434567836 instance=ExtResource("4_player_hud")]
 player_path = NodePath("../Player")

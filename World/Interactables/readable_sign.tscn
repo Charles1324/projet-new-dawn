@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://b1it28jpxdm66"]
+
+[ext_resource type="Script" uid="uid://db3n24dshqy5p" path="res://World/Interactables/Scripts/readable_sign.gd" id="1_readable_sign"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(26, 26)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
+radius = 41.0
+
+[node name="ReadableSign" type="StaticBody2D" unique_id=1722886047]
+script = ExtResource("1_readable_sign")
+
+[node name="Board" type="ColorRect" parent="." unique_id=328197867]
+offset_left = -21.0
+offset_top = -30.0
+offset_right = 21.0
+offset_bottom = -8.0
+mouse_filter = 2
+color = Color(0.45, 0.25, 0.1, 1)
+
+[node name="Post" type="ColorRect" parent="." unique_id=1712019355]
+offset_left = -3.0
+offset_top = -8.0
+offset_right = 3.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.32, 0.16, 0.06, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=266176918]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=1381929265]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=1167972932]
+position = Vector2(0, 7)
+shape = SubResource("CircleShape2D_interaction")
+
+[node name="InteractionPrompt" type="Label" parent="." unique_id=544683985]
+visible = false
+z_index = 1
+offset_left = -100.0
+offset_top = -85.0
+offset_right = 100.0
+offset_bottom = -55.0
+text = "E / X : Lire"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InteractionCooldownTimer" type="Timer" parent="." unique_id=1910462456]
+wait_time = 0.25
+one_shot = true
+
+[connection signal="body_entered" from="InteractionArea" to="." method="_on_interaction_area_body_entered"]
+[connection signal="body_exited" from="InteractionArea" to="." method="_on_interaction_area_body_exited"]

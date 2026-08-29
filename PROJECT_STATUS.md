@@ -6,7 +6,7 @@ Dernière mise à jour : 2026-08-29
 
 Consolidation de la première boucle jouable.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser` et la première boucle complète de quête avec un PNJ, ses marqueurs et une fenêtre de dialogue modale sont validés. La prochaine petite étape de la première démo doit être choisie.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ, ses marqueurs, une fenêtre de dialogue modale et un premier panneau lisible sont validés. La prochaine petite étape de la première démo doit être choisie.
 
 ## Terminé
 
@@ -189,6 +189,21 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Répétition du dialogue correspondant pendant la quête et après sa remise.
 - Fenêtre de dialogue validée au clavier et à la manette sans erreur en jeu.
 
+### Premier panneau lisible
+
+- Scène `World/Interactables/readable_sign.tscn`.
+- Script `World/Interactables/Scripts/readable_sign.gd`.
+- Apparence temporaire en bois composée de deux `ColorRect`.
+- Panneau principal ajusté à 42 × 22 pixels et poteau ajusté à 6 × 26 pixels.
+- Collision physique ajustée à 26 × 26 pixels et positionnée à `(0, 5)`.
+- `Area2D` d’interaction avec un rayon de 41 pixels positionné à `(0, 7)`.
+- Affichage de `E / X : Lire` lorsque le joueur est à portée.
+- Délai anti-spam de 0,25 seconde et répétitions automatiques du clavier ignorées.
+- Deux pages de texte ajustables dans l’Inspecteur.
+- Réutilisation de la fenêtre de dialogue modale avec le locuteur `Panneau`.
+- Lecture indépendante ne modifiant aucun état de quête.
+- Panneau, collision, portée et lecture validés au clavier et à la manette.
+
 ### Premier objectif de démonstration
 
 - Node `DemoObjective` avec un script dédié.
@@ -223,6 +238,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
   - `Scripts/`
   - scènes principales à la racine du domaine.
 - Les scripts et leurs fichiers `.uid` sont déplacés ensemble.
+- Les interactions environnementales propres au monde peuvent être regroupées dans `World/Interactables/` tant qu’elles ne justifient pas un domaine autonome.
 
 ### Contrôle de version
 
@@ -248,7 +264,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape après la consolidation de la première boucle de quête et de sa fenêtre de dialogue.
+- Choisir la prochaine petite étape après la validation de la quête, de la fenêtre de dialogue et du premier panneau lisible.
 
 ## Prochaine étape prévue
 
@@ -316,6 +332,9 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Garder le texte et les transitions de cette quête de démonstration dans `DemoObjective` tant qu’un système générique de dialogue ou de quêtes n’est pas justifié.
 - Mettre l’arbre de scène en pause pendant un dialogue modal et garder le `PlayerHUD` en mode de traitement permanent pour recevoir `E` et `X` pendant cette pause.
 - Conserver la distinction entre l’état réel du monde et l’information possédée par un PNJ lorsque cela produit un comportement compréhensible.
+- Conserver temporairement les interactions du PNJ et du panneau dans leurs scripts respectifs malgré leurs petites parties communes.
+- Réévaluer un composant ou un système de sélection partagé lorsqu’un troisième type d’interaction apparaît ou lorsque plusieurs zones d’interaction peuvent se chevaucher.
+- Ne pas extraire un composant qui supprimerait seulement quelques lignes sans résoudre la sélection de l’interaction pertinente.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.
