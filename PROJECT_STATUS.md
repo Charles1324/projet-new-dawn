@@ -1,12 +1,12 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-26
+Dernière mise à jour : 2026-08-29
 
 ## Étape actuelle
 
-Consolidation de la première boucle jouable et de la lisibilité du combat.
+Consolidation de la première boucle jouable.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat et le tri visuel selon l’axe Y sont validés. La prochaine petite étape de gameplay doit être choisie avant de poursuivre le développement.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser` et la première boucle complète de quête avec un PNJ sont validés. La prochaine petite étape de la première démo doit être choisie.
 
 ## Terminé
 
@@ -21,6 +21,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
   - `move_right` : D + stick gauche droite.
 - Action `attack` configurée pour le clic gauche de la souris.
 - Action `controller_attack` configurée pour R1/RB sur manette.
+- Action `interact` configurée pour `E` au clavier et `X` sur manette Xbox.
 
 ### Joueur
 
@@ -151,14 +152,41 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Contournement des coins et reprise de la poursuite validés en jeu.
 - Portée d’attaque et distance d’arrêt ajustées à la collision positionnée aux pieds du joueur.
 - Approche et dégâts du `Chaser` validés dans les quatre directions.
+- Léger recul du `Chaser` à l’opposé du joueur lorsqu’il reçoit un dégât non mortel.
+- Vitesse de recul de 180 pixels par seconde pendant 0,12 seconde, ajustable dans l’Inspecteur.
+- Déplacement du recul avec `move_and_slide()` afin de conserver les collisions physiques.
+- Recul retesté depuis plusieurs directions et validé en jeu.
+
+### Premier PNJ et interaction
+
+- Scène `NPCs/quest_giver.tscn`.
+- Script `NPCs/Scripts/quest_giver.gd`.
+- Apparence temporaire utilisant le personnage sans arme du pack de prototype.
+- PNJ immobile avec une collision physique.
+- `Area2D` détectant la proximité du joueur.
+- Rayon d’interaction réduit à 43 pixels après ajustement dans Godot.
+- Affichage de `E / X : Interagir` lorsque le joueur est à portée.
+- Messages du PNJ affichés pendant 3 secondes avec une durée ajustable dans l’Inspecteur.
+- Sortie de la zone masquant immédiatement le message sans le réafficher automatiquement au retour.
+- Interaction maintenue disponible pour répéter le dialogue correspondant à l’étape actuelle.
+- Dernière demande répétée pendant la quête et dernier remerciement répété après sa remise.
+- Délai anti-spam de 0,25 seconde entre deux interactions, ajustable dans l’Inspecteur.
+- Répétitions automatiques d’une touche maintenue ignorées.
+- Signal `interacted` émis à chaque interaction acceptée par le délai anti-spam.
+- Interaction validée au clavier, à la souris et à la manette.
 
 ### Premier objectif de démonstration
 
 - Node `DemoObjective` avec un script dédié.
-- Affichage de l’objectif demandant de vaincre le `Chaser`.
+- Objectif initial demandant de parler au villageois.
+- Activation de l’objectif demandant de vaincre le `Chaser` après l’interaction avec le PNJ.
+- États `NOT_STARTED`, `ACTIVE`, `READY_TO_TURN_IN` et `COMPLETED` pour suivre cette courte progression.
+- Affichage de l’objectif demandant de retourner voir le villageois après la défaite du `Chaser`.
+- Seconde interaction avec le PNJ nécessaire pour remettre la quête.
+- Défaite du `Chaser` avant la conversation prise en compte sans perdre la progression.
 - Signal `defeated` émis par le `Chaser` avant sa suppression.
-- Affichage de `Objectif accompli !` après sa défaite.
-- Première boucle de démonstration validée en jeu.
+- Affichage de `Quête accomplie !` après la remise au PNJ.
+- Boucle `parler → accepter → vaincre → revenir → remettre` validée en jeu.
 
 ### Architecture
 
@@ -170,6 +198,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
   - `UI/`
   - `Assets/`
   - `Components/`
+  - `NPCs/`
 - Les domaines `Player` et `Enemies` utilisent actuellement :
   - `Animations/`
   - `Assets/`
@@ -201,11 +230,11 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape de consolidation après la validation du tri visuel selon l’axe Y.
+- Choisir la prochaine petite étape après la consolidation de la première boucle d’interaction et de quête.
 
 ## Prochaine étape prévue
 
-- définir avec l’utilisateur la prochaine priorité de la première démo ;
+- définir avec l’utilisateur s’il faut améliorer la présentation visuelle du dialogue ou tester une autre interaction simple ;
 - développer cette priorité par une petite étape testable avant de poursuivre.
 
 ## Fonctionnalités prévues plus tard
@@ -216,7 +245,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Visuels définitifs ou temporaires plus élaborés.
 - Obstacles et carte plus structurée.
 - Plusieurs types d’ennemis.
-- Interactions simples.
+- Autres interactions simples.
 - Transitions entre zones.
 - Inventaire et équipement.
 - Quêtes et progression du monde.
@@ -237,6 +266,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Utiliser `take_damage()` comme interface minimale pour recevoir des dégâts.
 - Utiliser la composition avec un `HealthComponent` partagé pour les entités possédant de la vie.
 - Garder les réactions visuelles et la suppression dans le script propre à chaque personnage.
+- Garder temporairement le recul dans le script du `Chaser` tant qu’un second type d’ennemi ne démontre pas le besoin d’un composant partagé.
 - Utiliser les signaux `damaged` et `died` pour communiquer les changements de vie.
 - Séparer la zone d’attaque physique du corps de l’ennemi.
 - Contrôler les dégâts répétés avec un `Timer`.
@@ -261,6 +291,9 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Activer le tri Y sur les groupes visuels concernés et placer l’origine des futurs décors à leur base pour obtenir un ordre d’affichage cohérent avec leur position au sol.
 - Conserver le terrain sur un `z_index` inférieur afin qu’il ne participe pas au tri des personnages et des obstacles.
 - Utiliser un Node `DemoObjective` dédié au premier objectif plutôt qu’un `QuestManager` global prématuré.
+- Utiliser le signal `interacted` du PNJ pour laisser `DemoObjective` gérer la progression de cette quête de démonstration.
+- Conserver une dépendance explicite vers le joueur dans la scène du PNJ avec un `NodePath` exporté.
+- Utiliser un `MessageTimer` pour limiter la durée d’affichage des dialogues et un `InteractionCooldownTimer` séparé pour prévenir le spam sans bloquer l’interaction pendant plusieurs secondes.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.

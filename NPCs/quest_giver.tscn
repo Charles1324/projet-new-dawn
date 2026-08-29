@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://yrkafpyo4ex6"]
+
+[ext_resource type="Script" uid="uid://bpuhfjl05iku0" path="res://NPCs/Scripts/quest_giver.gd" id="1_quest_giver"]
+[ext_resource type="Texture2D" uid="uid://crnk1id2vldsn" path="res://Assets/Prototype/Charactere/PNG/Unarmed/With_shadow/Unarmed_Idle_with_shadow.png" id="2_unarmed_idle"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_quest_giver"]
+atlas = ExtResource("2_unarmed_idle")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(26, 23)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
+radius = 43.0
+
+[node name="QuestGiver" type="StaticBody2D" unique_id=2073240265]
+script = ExtResource("1_quest_giver")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=752680144]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = SubResource("AtlasTexture_quest_giver")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1997042431]
+position = Vector2(0, 18)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="InteractionArea" type="Area2D" parent="." unique_id=1611959244]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=759091126]
+position = Vector2(0, 18)
+shape = SubResource("CircleShape2D_interaction")
+
+[node name="InteractionPrompt" type="Label" parent="." unique_id=1064294574]
+visible = false
+z_index = 1
+offset_left = -120.0
+offset_top = -105.0
+offset_right = 120.0
+offset_bottom = -55.0
+text = "E / X : Interagir"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessageTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[node name="InteractionCooldownTimer" type="Timer" parent="."]
+wait_time = 0.25
+one_shot = true
+
+[connection signal="body_entered" from="InteractionArea" to="." method="_on_interaction_area_body_entered"]
+[connection signal="body_exited" from="InteractionArea" to="." method="_on_interaction_area_body_exited"]
+[connection signal="timeout" from="MessageTimer" to="." method="_on_message_timer_timeout"]

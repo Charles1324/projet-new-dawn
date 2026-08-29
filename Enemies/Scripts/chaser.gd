@@ -34,6 +34,8 @@ const DEATH_TEXTURE := preload(
 @export var stopping_distance: float = 32.0
 @export var attack_damage: int = 1
 @export var attack_interval: float = 1.0
+@export var knockback_speed: float = 180.0
+@export var knockback_duration: float = 0.12
 @export_node_path("Node2D") var target_path: NodePath
 
 @onready var target: Node2D = get_node_or_null(target_path) as Node2D
@@ -51,6 +53,8 @@ var is_attacking: bool = false
 var attack_has_hit: bool = false
 var is_hurt: bool = false
 var is_dead: bool = false
+var knockback_direction: Vector2 = Vector2.ZERO
+var knockback_time_remaining: float = 0.0
 var damage_tween: Tween
 
 
@@ -63,9 +67,17 @@ func _ready() -> void:
 	play_movement_animation(Vector2.ZERO)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
+		return
+
+	if knockback_time_remaining > 0.0:
+		knockback_time_remaining = maxf(knockback_time_remaining - delta, 0.0)
+		velocity = knockback_direction * knockback_speed
+		move_and_slide()
+		if knockback_time_remaining == 0.0:
+			velocity = Vector2.ZERO
 		return
 
 	if not is_instance_valid(target):
@@ -199,6 +211,7 @@ func _on_health_component_damaged(_damage: int) -> void:
 	flash_on_hit()
 	is_attacking = false
 	is_hurt = true
+	start_knockback()
 	animated_sprite.play("hurt_%s" % get_direction_name(last_movement_direction))
 
 
@@ -206,6 +219,7 @@ func _on_health_component_died() -> void:
 	is_dead = true
 	is_hurt = false
 	is_attacking = false
+	knockback_time_remaining = 0.0
 	velocity = Vector2.ZERO
 	attack_target = null
 	attack_timer.stop()
@@ -216,6 +230,16 @@ func _on_health_component_died() -> void:
 		damage_tween.kill()
 	animated_sprite.modulate = default_modulate
 	animated_sprite.play("death_%s" % get_direction_name(last_movement_direction))
+
+
+func start_knockback() -> void:
+	if not is_instance_valid(target):
+		return
+
+	knockback_direction = target.global_position.direction_to(global_position)
+	if knockback_direction == Vector2.ZERO:
+		knockback_direction = -last_movement_direction
+	knockback_time_remaining = knockback_duration
 
 
 func flash_on_hit() -> void:
