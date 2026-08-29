@@ -6,7 +6,7 @@ Dernière mise à jour : 2026-08-29
 
 Consolidation de la première boucle jouable.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ et ses marqueurs de progression sont validés. La prochaine petite étape de la première démo doit être choisie.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser` et la première boucle complète de quête avec un PNJ, ses marqueurs et une fenêtre de dialogue modale sont validés. La prochaine petite étape de la première démo doit être choisie.
 
 ## Terminé
 
@@ -166,10 +166,6 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - `Area2D` détectant la proximité du joueur.
 - Rayon d’interaction réduit à 43 pixels après ajustement dans Godot.
 - Affichage de `E / X : Interagir` lorsque le joueur est à portée.
-- Messages du PNJ affichés pendant 3 secondes avec une durée ajustable dans l’Inspecteur.
-- Sortie de la zone masquant immédiatement le message sans le réafficher automatiquement au retour.
-- Interaction maintenue disponible pour répéter le dialogue correspondant à l’étape actuelle.
-- Dernière demande répétée pendant la quête et dernier remerciement répété après sa remise.
 - Délai anti-spam de 0,25 seconde entre deux interactions, ajustable dans l’Inspecteur.
 - Répétitions automatiques d’une touche maintenue ignorées.
 - Signal `interacted` émis à chaque interaction acceptée par le délai anti-spam.
@@ -179,6 +175,20 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Hauteur des marqueurs ajustée manuellement dans Godot et validée en jeu.
 - Interaction validée au clavier, à la souris et à la manette.
 
+### Première fenêtre de dialogue
+
+- `DialoguePanel` intégré à la scène `UI/player_hud.tscn`.
+- Fenêtre fixe en bas de l’écran affichant le nom `Villageois`, le texte courant et l’action disponible.
+- Dialogues organisés en plusieurs pages parcourues avec `E` au clavier ou `X` sur manette Xbox.
+- Indication `E / X : Continuer` avant la dernière page et `E / X : Fermer` sur la dernière.
+- Mise en pause complète du monde pendant une conversation afin de bloquer les déplacements, les attaques et les ennemis.
+- HUD conservé actif pendant la pause afin de recevoir les commandes de dialogue.
+- Reprise immédiate du jeu après la fermeture de la fenêtre.
+- Ancien message temporaire au-dessus du PNJ et son `MessageTimer` retirés.
+- Dialogue de demande, dialogue de remerciement et dialogue spécial lorsque le slime a déjà été vaincu.
+- Répétition du dialogue correspondant pendant la quête et après sa remise.
+- Fenêtre de dialogue validée au clavier et à la manette sans erreur en jeu.
+
 ### Premier objectif de démonstration
 
 - Node `DemoObjective` avec un script dédié.
@@ -186,9 +196,12 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Activation de l’objectif demandant de vaincre le `Chaser` après l’interaction avec le PNJ.
 - États `NOT_STARTED`, `ACTIVE`, `READY_TO_TURN_IN` et `COMPLETED` pour suivre cette courte progression.
 - Synchronisation du marqueur du PNJ avec chacun des quatre états de l’objectif.
+- Transition de l’objectif appliquée seulement après la fermeture du dialogue correspondant.
 - Affichage de l’objectif demandant de retourner voir le villageois après la défaite du `Chaser`.
 - Seconde interaction avec le PNJ nécessaire pour remettre la quête.
 - Défaite du `Chaser` avant la conversation prise en compte sans perdre la progression.
+- Conservation du marqueur `!` lorsque le slime est vaincu avant la conversation, car le PNJ n’est pas encore informé du résultat.
+- Dialogue spécial informant le PNJ de la victoire puis terminant immédiatement la quête dans ce cas.
 - Signal `defeated` émis par le `Chaser` avant sa suppression.
 - Affichage de `Quête accomplie !` après la remise au PNJ.
 - Boucle `parler → accepter → vaincre → revenir → remettre` validée en jeu.
@@ -235,7 +248,7 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape après la consolidation de la première boucle d’interaction et de quête.
+- Choisir la prochaine petite étape après la consolidation de la première boucle de quête et de sa fenêtre de dialogue.
 
 ## Prochaine étape prévue
 
@@ -298,8 +311,11 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Utiliser un Node `DemoObjective` dédié au premier objectif plutôt qu’un `QuestManager` global prématuré.
 - Utiliser le signal `interacted` du PNJ pour laisser `DemoObjective` gérer la progression de cette quête de démonstration.
 - Conserver une dépendance explicite vers le joueur dans la scène du PNJ avec un `NodePath` exporté.
-- Utiliser un `MessageTimer` pour limiter la durée d’affichage des dialogues et un `InteractionCooldownTimer` séparé pour prévenir le spam sans bloquer l’interaction pendant plusieurs secondes.
+- Utiliser un `InteractionCooldownTimer` pour prévenir le spam au démarrage d’une interaction.
 - Utiliser `set_quest_marker()` comme interface minimale pour laisser `DemoObjective` contrôler le marqueur sans transférer la logique de quête au PNJ.
+- Garder le texte et les transitions de cette quête de démonstration dans `DemoObjective` tant qu’un système générique de dialogue ou de quêtes n’est pas justifié.
+- Mettre l’arbre de scène en pause pendant un dialogue modal et garder le `PlayerHUD` en mode de traitement permanent pour recevoir `E` et `X` pendant cette pause.
+- Conserver la distinction entre l’état réel du monde et l’information possédée par un PNJ lorsque cela produit un comportement compréhensible.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.

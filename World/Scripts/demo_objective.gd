@@ -8,6 +8,26 @@ enum ObjectiveState {
 	COMPLETED,
 }
 
+enum DialoguePurpose {
+	NONE,
+	ACCEPT_QUEST,
+	TURN_IN_QUEST,
+	COMPLETE_ALREADY_DEFEATED,
+}
+
+const QUEST_OFFER_DIALOGUE := [
+	"Bonjour, aventurier.",
+	"Un slime rôde près d’ici. Peux-tu t’en débarrasser ?",
+]
+const QUEST_COMPLETE_DIALOGUE := [
+	"Merci !",
+	"La route devrait être plus sûre maintenant.",
+]
+const ALREADY_DEFEATED_DIALOGUE := [
+	"Tu as déjà vaincu le slime ?",
+	"Merci pour ton aide !",
+]
+
 @export_node_path("Node") var chaser_path: NodePath
 @export_node_path("Node") var hud_path: NodePath
 @export_node_path("Node") var quest_giver_path: NodePath
@@ -17,6 +37,8 @@ var chaser: Node
 var hud: Node
 var quest_giver: Node
 var chaser_was_defeated: bool = false
+var pending_dialogue_purpose: DialoguePurpose = DialoguePurpose.NONE
+var last_dialogue_pages: Array = []
 
 
 func _ready() -> void:
@@ -27,14 +49,17 @@ func _ready() -> void:
 	if not is_instance_valid(chaser) or not chaser.has_signal("defeated"):
 		push_error("DemoObjective: le Chaser ou son signal defeated est introuvable.")
 		return
-	if not is_instance_valid(hud) or not hud.has_method("show_objective"):
+	if (
+		not is_instance_valid(hud)
+		or not hud.has_method("show_objective")
+		or not hud.has_method("show_dialogue")
+		or not hud.has_signal("dialogue_finished")
+	):
 		push_error("DemoObjective: le PlayerHUD est invalide.")
 		return
 	if (
 		not is_instance_valid(quest_giver)
 		or not quest_giver.has_signal("interacted")
-		or not quest_giver.has_method("show_message")
-		or not quest_giver.has_method("repeat_last_message")
 		or not quest_giver.has_method("set_quest_marker")
 		or not quest_giver.has_method("enable_interaction")
 	):
@@ -43,6 +68,7 @@ func _ready() -> void:
 
 	chaser.connect("defeated", _on_chaser_defeated)
 	quest_giver.connect("interacted", _on_quest_giver_interacted)
+	hud.connect("dialogue_finished", _on_dialogue_finished)
 	quest_giver.call("set_quest_marker", "!")
 	hud.call("show_objective", "Objectif : parler au villageois")
 
@@ -51,29 +77,48 @@ func _on_quest_giver_interacted() -> void:
 	match objective_state:
 		ObjectiveState.NOT_STARTED:
 			if chaser_was_defeated:
-				quest_giver.call(
-					"show_message",
-					"Tu as déjà vaincu le slime ?\nMerci pour ton aide !"
+				start_dialogue(
+					ALREADY_DEFEATED_DIALOGUE,
+					DialoguePurpose.COMPLETE_ALREADY_DEFEATED
 				)
-				complete_objective()
 			else:
-				objective_state = ObjectiveState.ACTIVE
-				quest_giver.call("set_quest_marker", "")
-				quest_giver.call(
-					"show_message",
-					"Un slime rôde près d’ici.\nPeux-tu t’en débarrasser ?"
+				start_dialogue(
+					QUEST_OFFER_DIALOGUE,
+					DialoguePurpose.ACCEPT_QUEST
 				)
-				hud.call("show_objective", "Objectif : vaincre le Chaser")
 		ObjectiveState.ACTIVE:
-			quest_giver.call("repeat_last_message")
+			start_dialogue(last_dialogue_pages)
 		ObjectiveState.READY_TO_TURN_IN:
-			quest_giver.call(
-				"show_message",
-				"Merci ! La route devrait être\nplus sûre maintenant."
+			start_dialogue(
+				QUEST_COMPLETE_DIALOGUE,
+				DialoguePurpose.TURN_IN_QUEST
 			)
-			complete_objective()
 		ObjectiveState.COMPLETED:
-			quest_giver.call("repeat_last_message")
+			start_dialogue(last_dialogue_pages)
+
+
+func start_dialogue(
+	pages: Array,
+	purpose: DialoguePurpose = DialoguePurpose.NONE
+) -> void:
+	last_dialogue_pages = pages.duplicate()
+	pending_dialogue_purpose = purpose
+	hud.call("show_dialogue", "Villageois", last_dialogue_pages)
+
+
+func _on_dialogue_finished() -> void:
+	match pending_dialogue_purpose:
+		DialoguePurpose.ACCEPT_QUEST:
+			objective_state = ObjectiveState.ACTIVE
+			quest_giver.call("set_quest_marker", "")
+			hud.call("show_objective", "Objectif : vaincre le Chaser")
+		DialoguePurpose.TURN_IN_QUEST:
+			complete_objective()
+		DialoguePurpose.COMPLETE_ALREADY_DEFEATED:
+			complete_objective()
+
+	pending_dialogue_purpose = DialoguePurpose.NONE
+	quest_giver.call("enable_interaction")
 
 
 func _on_chaser_defeated() -> void:
