@@ -6,7 +6,7 @@ Dernière mise à jour : 2026-08-29
 
 Consolidation de la première boucle jouable.
 
-La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ, ses marqueurs, une fenêtre de dialogue modale et un premier panneau lisible sont validés. La prochaine petite étape de la première démo doit être choisie.
+La première boucle jouable, l’audit en lecture seule, la documentation v2, le premier ennemi animé, les impacts synchronisés des attaques, les priorités de visée à la manette, les premiers retours audiovisuels du combat, le tri visuel selon l’axe Y, le léger recul du `Chaser`, la première boucle complète de quête avec un PNJ, ses marqueurs, une fenêtre de dialogue modale, une première récompense et un premier panneau lisible sont validés. La prochaine petite étape de la première démo doit être choisie.
 
 ## Terminé
 
@@ -219,7 +219,11 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Dialogue spécial informant le PNJ de la victoire puis terminant immédiatement la quête dans ce cas.
 - Signal `defeated` émis par le `Chaser` avant sa suppression.
 - Affichage de `Quête accomplie !` après la remise au PNJ.
+- Restauration complète de la vie et de la stamina comme première récompense de quête.
+- Récompense accordée une seule fois après la fermeture de la dernière page du dialogue de conclusion.
+- Même récompense accordée lorsque le slime a été vaincu avant la première conversation avec le PNJ.
 - Boucle `parler → accepter → vaincre → revenir → remettre` validée en jeu.
+- Récompense de quête et mise à jour immédiate des barres du HUD validées en jeu.
 
 ### Architecture
 
@@ -264,11 +268,11 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 
 ## En cours
 
-- Choisir la prochaine petite étape après la validation de la quête, de la fenêtre de dialogue et du premier panneau lisible.
+- Choisir la prochaine petite étape après la validation de la quête, de sa première récompense, de la fenêtre de dialogue et du premier panneau lisible.
 
 ## Prochaine étape prévue
 
-- définir avec l’utilisateur s’il faut améliorer la présentation visuelle du dialogue ou tester une autre interaction simple ;
+- définir avec l’utilisateur s’il faut améliorer la présentation visuelle du dialogue, enrichir légèrement la récompense ou tester une autre interaction simple ;
 - développer cette priorité par une petite étape testable avant de poursuivre.
 
 ## Fonctionnalités prévues plus tard
@@ -330,6 +334,8 @@ La première boucle jouable, l’audit en lecture seule, la documentation v2, le
 - Utiliser un `InteractionCooldownTimer` pour prévenir le spam au démarrage d’une interaction.
 - Utiliser `set_quest_marker()` comme interface minimale pour laisser `DemoObjective` contrôler le marqueur sans transférer la logique de quête au PNJ.
 - Garder le texte et les transitions de cette quête de démonstration dans `DemoObjective` tant qu’un système générique de dialogue ou de quêtes n’est pas justifié.
+- Garder la première récompense directement dans `DemoObjective` tant qu’aucun inventaire, système d’expérience ou autre type de récompense ne justifie un système partagé.
+- Accorder la récompense seulement lors du passage définitif de l’objectif à l’état `COMPLETED` afin d’empêcher son obtention répétée.
 - Mettre l’arbre de scène en pause pendant un dialogue modal et garder le `PlayerHUD` en mode de traitement permanent pour recevoir `E` et `X` pendant cette pause.
 - Conserver la distinction entre l’état réel du monde et l’information possédée par un PNJ lorsque cela produit un comportement compréhensible.
 - Conserver temporairement les interactions du PNJ et du panneau dans leurs scripts respectifs malgré leurs petites parties communes.

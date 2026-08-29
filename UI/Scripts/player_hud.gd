@@ -5,6 +5,7 @@ signal dialogue_finished
 
 
 @export_node_path("Node") var player_path: NodePath
+@export_range(1.0, 120.0, 1.0) var dialogue_characters_per_second: float = 45.0
 
 @onready var health_bar: ProgressBar = $MarginContainer/VBoxContainer/HealthBar
 @onready var stamina_bar: ProgressBar = $MarginContainer/VBoxContainer/StaminaBar
@@ -18,6 +19,8 @@ var player: Node
 var health_component: HealthComponent
 var dialogue_pages: Array = []
 var dialogue_page_index: int = 0
+var dialogue_character_progress: float = 0.0
+var dialogue_page_character_count: int = 0
 var is_dialogue_active: bool = false
 
 
@@ -51,6 +54,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	get_viewport().set_input_as_handled()
 	advance_dialogue()
+
+
+func _process(delta: float) -> void:
+	if not is_dialogue_active or is_dialogue_page_fully_visible():
+		return
+
+	dialogue_character_progress += dialogue_characters_per_second * delta
+	dialogue_label.visible_characters = min(
+		int(dialogue_character_progress),
+		dialogue_page_character_count
+	)
+	if is_dialogue_page_fully_visible():
+		update_continue_label()
 
 
 func _on_health_changed(current_health: int, max_health: int) -> void:
@@ -87,6 +103,12 @@ func show_dialogue(speaker_name: String, pages: Array) -> void:
 
 
 func advance_dialogue() -> void:
+	if not is_dialogue_page_fully_visible():
+		dialogue_character_progress = float(dialogue_page_character_count)
+		dialogue_label.visible_characters = dialogue_page_character_count
+		update_continue_label()
+		return
+
 	dialogue_page_index += 1
 	if dialogue_page_index >= dialogue_pages.size():
 		close_dialogue()
@@ -97,6 +119,17 @@ func advance_dialogue() -> void:
 
 func update_dialogue_page() -> void:
 	dialogue_label.text = str(dialogue_pages[dialogue_page_index])
+	dialogue_page_character_count = dialogue_label.text.length()
+	dialogue_character_progress = 0.0
+	dialogue_label.visible_characters = 0
+	update_continue_label()
+
+
+func update_continue_label() -> void:
+	if not is_dialogue_page_fully_visible():
+		continue_label.text = "E / X : Afficher"
+		return
+
 	continue_label.text = (
 		"E / X : Fermer"
 		if dialogue_page_index == dialogue_pages.size() - 1
@@ -104,10 +137,17 @@ func update_dialogue_page() -> void:
 	)
 
 
+func is_dialogue_page_fully_visible() -> bool:
+	return dialogue_label.visible_characters >= dialogue_page_character_count
+
+
 func close_dialogue() -> void:
 	dialogue_panel.hide()
 	dialogue_pages.clear()
 	dialogue_page_index = 0
+	dialogue_character_progress = 0.0
+	dialogue_page_character_count = 0
+	dialogue_label.visible_characters = -1
 	is_dialogue_active = false
 	get_tree().paused = false
 	dialogue_finished.emit()

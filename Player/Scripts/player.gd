@@ -284,6 +284,11 @@ func set_stamina(new_stamina: float) -> void:
 	stamina_changed.emit(current_stamina, max_stamina)
 
 
+func restore_resources() -> void:
+	health_component.reset_health()
+	set_stamina(max_stamina)
+
+
 func handle_attack() -> void:
 	if is_attacking:
 		return

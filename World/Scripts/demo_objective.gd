@@ -22,6 +22,7 @@ const QUEST_OFFER_DIALOGUE := [
 const QUEST_COMPLETE_DIALOGUE := [
 	"Merci !",
 	"La route devrait être plus sûre maintenant.",
+	"Laisse-moi soigner tes blessures avant ton départ.",
 ]
 const ALREADY_DEFEATED_DIALOGUE := [
 	"Tu as déjà vaincu le slime ?",
@@ -30,11 +31,13 @@ const ALREADY_DEFEATED_DIALOGUE := [
 
 @export_node_path("Node") var chaser_path: NodePath
 @export_node_path("Node") var hud_path: NodePath
+@export_node_path("Node") var player_path: NodePath
 @export_node_path("Node") var quest_giver_path: NodePath
 
 var objective_state: ObjectiveState = ObjectiveState.NOT_STARTED
 var chaser: Node
 var hud: Node
+var player: Node
 var quest_giver: Node
 var chaser_was_defeated: bool = false
 var pending_dialogue_purpose: DialoguePurpose = DialoguePurpose.NONE
@@ -44,6 +47,7 @@ var last_dialogue_pages: Array = []
 func _ready() -> void:
 	chaser = get_node_or_null(chaser_path)
 	hud = get_node_or_null(hud_path)
+	player = get_node_or_null(player_path)
 	quest_giver = get_node_or_null(quest_giver_path)
 
 	if not is_instance_valid(chaser) or not chaser.has_signal("defeated"):
@@ -56,6 +60,9 @@ func _ready() -> void:
 		or not hud.has_signal("dialogue_finished")
 	):
 		push_error("DemoObjective: le PlayerHUD est invalide.")
+		return
+	if not is_instance_valid(player) or not player.has_method("restore_resources"):
+		push_error("DemoObjective: le joueur ou sa restauration est invalide.")
 		return
 	if (
 		not is_instance_valid(quest_giver)
@@ -133,6 +140,10 @@ func _on_chaser_defeated() -> void:
 
 
 func complete_objective() -> void:
+	if objective_state == ObjectiveState.COMPLETED:
+		return
+
 	objective_state = ObjectiveState.COMPLETED
+	player.call("restore_resources")
 	quest_giver.call("set_quest_marker", "")
 	hud.call("show_objective_completed", "Quête accomplie !")
