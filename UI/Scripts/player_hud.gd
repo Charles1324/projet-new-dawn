@@ -10,6 +10,13 @@ signal dialogue_finished
 @onready var health_bar: ProgressBar = $MarginContainer/VBoxContainer/HealthBar
 @onready var stamina_bar: ProgressBar = $MarginContainer/VBoxContainer/StaminaBar
 @onready var objective_label: Label = $ObjectivePanel/ObjectiveLabel
+@onready var inventory_panel: PanelContainer = $InventoryPanel
+@onready var inventory_slots_label: Label = (
+	$InventoryPanel/MarginContainer/VBoxContainer/SlotsLabel
+)
+@onready var inventory_item_list: ItemList = (
+	$InventoryPanel/MarginContainer/VBoxContainer/ItemList
+)
 @onready var dialogue_panel: PanelContainer = $DialoguePanel
 @onready var speaker_label: Label = $DialoguePanel/MarginContainer/VBoxContainer/SpeakerLabel
 @onready var dialogue_label: Label = $DialoguePanel/MarginContainer/VBoxContainer/DialogueLabel
@@ -17,11 +24,13 @@ signal dialogue_finished
 
 var player: Node
 var health_component: HealthComponent
+var inventory: Inventory
 var dialogue_pages: Array = []
 var dialogue_page_index: int = 0
 var dialogue_character_progress: float = 0.0
 var dialogue_page_character_count: int = 0
 var is_dialogue_active: bool = false
+var is_inventory_open: bool = false
 
 
 func _ready() -> void:
@@ -34,26 +43,38 @@ func _ready() -> void:
 	if not is_instance_valid(health_component):
 		push_error("PlayerHUD: le HealthComponent du joueur est introuvable.")
 		return
+	inventory = player.get_node_or_null("Inventory") as Inventory
+	if not is_instance_valid(inventory):
+		push_error("PlayerHUD: l’Inventory du joueur est introuvable.")
+		return
 
 	health_component.health_changed.connect(_on_health_changed)
 	player.connect("stamina_changed", _on_stamina_changed)
+	inventory.inventory_changed.connect(_on_inventory_changed)
 
 	_on_health_changed(health_component.current_health, health_component.max_health)
 	_on_stamina_changed(
 		float(player.get("current_stamina")),
 		float(player.get("max_stamina"))
 	)
+	refresh_inventory_display()
+	inventory_panel.hide()
 	dialogue_panel.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_dialogue_active or not event.is_action_pressed("interact"):
-		return
 	if event is InputEventKey and (event as InputEventKey).echo:
 		return
 
-	get_viewport().set_input_as_handled()
-	advance_dialogue()
+	if is_dialogue_active:
+		if event.is_action_pressed("interact"):
+			get_viewport().set_input_as_handled()
+			advance_dialogue()
+		return
+
+	if event.is_action_pressed("inventory"):
+		get_viewport().set_input_as_handled()
+		toggle_inventory()
 
 
 func _process(delta: float) -> void:
@@ -77,6 +98,59 @@ func _on_health_changed(current_health: int, max_health: int) -> void:
 func _on_stamina_changed(current_stamina: float, max_stamina: float) -> void:
 	stamina_bar.max_value = max_stamina
 	stamina_bar.value = current_stamina
+
+
+func _on_inventory_changed() -> void:
+	refresh_inventory_display()
+
+
+func toggle_inventory() -> void:
+	if is_inventory_open:
+		close_inventory()
+	else:
+		open_inventory()
+
+
+func open_inventory() -> void:
+	refresh_inventory_display()
+	is_inventory_open = true
+	inventory_panel.show()
+	get_tree().paused = true
+
+
+func close_inventory() -> void:
+	inventory_panel.hide()
+	is_inventory_open = false
+	get_tree().paused = false
+
+
+func refresh_inventory_display() -> void:
+	if not is_instance_valid(inventory):
+		return
+
+	inventory_item_list.clear()
+	var used_slot_count := 0
+	for slot_index in inventory.slot_count:
+		var item_data := inventory.get_item(slot_index)
+		if item_data == null:
+			continue
+
+		used_slot_count += 1
+		inventory_item_list.add_item(
+			"%s × %d" % [
+				item_data.display_name,
+				inventory.get_quantity(slot_index),
+			],
+			item_data.icon,
+			false
+		)
+
+	if used_slot_count == 0:
+		inventory_item_list.add_item("Inventaire vide", null, false)
+	inventory_slots_label.text = "Emplacements : %d / %d" % [
+		used_slot_count,
+		inventory.slot_count,
+	]
 
 
 func show_objective(objective_text: String) -> void:

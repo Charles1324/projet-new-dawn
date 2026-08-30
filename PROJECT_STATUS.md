@@ -1,12 +1,12 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-29
+Dernière mise à jour : 2026-08-30
 
 ## Étape actuelle
 
-Fondations du premier inventaire.
+Premier inventaire minimal validé.
 
-La première boucle jouable, la première boucle complète de quête, sa récompense, le texte progressif des dialogues et les premières interactions sont validés. La sélection centralisée des interactions et la première définition d’objet préparent maintenant un inventaire minimal, construit par petites étapes.
+La première boucle jouable, la première boucle complète de quête, sa récompense, le texte progressif des dialogues et les premières interactions sont validés. Le joueur peut maintenant ramasser une Herbe médicinale, la stocker dans un inventaire limité avec gestion des piles et consulter son contenu dans une fenêtre simple.
 
 ## Terminé
 
@@ -245,7 +245,29 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Icône verte 73 de 32 × 32 pixels assignée à l’Herbe médicinale.
 - Quantité maximale de 20 unités par pile.
 - Ressource inspectée dans Godot sans erreur.
-- Aucun stockage, ramassage ou effet de soin ajouté pour le moment.
+- Script `Items/Scripts/inventory.gd` définissant un stockage limité à 12 emplacements par défaut.
+- Remplissage prioritaire des piles existantes avant l’utilisation d’un nouvel emplacement.
+- Quantité maximale de chaque pile respectée depuis la ressource `ItemData`.
+- Quantité non stockée retournée lorsque l’inventaire manque de place.
+- Signal `inventory_changed` émis après une modification du contenu.
+- Node `Inventory` ajouté au joueur sans Manager ni singleton global.
+- Scène générique `Items/ground_item.tscn` et script `Items/Scripts/ground_item.gd` ajoutés.
+- Première Herbe médicinale placée dans le monde et ramassable volontairement avec `E` ou `X`.
+- Objet au sol supprimé uniquement lorsque sa quantité est entièrement stockée.
+- Herbe placée près du panneau afin de tester des zones d’interaction superposées.
+- Sélection de l’interaction la plus proche validée en jeu entre le panneau et l’Herbe médicinale.
+- Action `inventory` ajoutée pour `I` au clavier et `Y` sur manette Xbox.
+- Première fenêtre d’inventaire intégrée au HUD et synchronisée avec `inventory_changed`.
+- Affichage de l’icône, du nom, de la quantité et du nombre d’emplacements utilisés.
+- Monde mis en pause pendant l’ouverture de l’inventaire.
+- Ouverture de l’inventaire bloquée pendant un dialogue modal.
+- Ramassage, disparition de l’objet, affichage du contenu et fermeture sans erreur validés en jeu.
+- Aucun effet de soin ou usage d’objet ajouté pour le moment.
+
+### Corrections des interactions
+
+- Sortie des zones du PNJ et du panneau sécurisée lorsque l’`InteractionController` est déjà détruit pendant la fermeture de la scène.
+- Fermeture du test près des objets interactifs validée sans erreur.
 
 ### Architecture
 
@@ -290,13 +312,12 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 
 ## En cours
 
-- Construire le premier inventaire minimal à partir de `ItemData` et de la sélection centralisée des interactions.
+- Aucune fonctionnalité en cours ; arrêt temporaire après la validation du premier inventaire minimal.
 
 ## Prochaine étape prévue
 
-- ajouter un stockage limité au joueur avec gestion des piles ;
-- placer une Herbe médicinale au sol et la ramasser volontairement avec `E` ou `X` ;
-- afficher ensuite le contenu dans une première fenêtre d’inventaire simple.
+- tester explicitement la création de plusieurs piles et le comportement lorsque les 12 emplacements sont pleins ;
+- définir ensuite une première utilisation volontaire de l’Herbe médicinale, sans anticiper un système générique d’effets complexe.
 
 ## Fonctionnalités prévues plus tard
 
@@ -378,4 +399,5 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
 - Les sons de combat actuels sont des placeholders procéduraux conçus uniquement pour le prototype et devront être remplacés par des sons définitifs.
-- La sélection de l’interaction la plus proche doit encore être testée avec plusieurs zones réellement superposées, notamment lors de l’ajout des objets au sol.
+- La sélection de l’interaction la plus proche a été validée avec les zones superposées du panneau et de l’Herbe médicinale.
+- La création de plusieurs piles et le refus partiel ou complet d’un ramassage lorsque les 12 emplacements sont pleins ne sont pas encore validés en jeu.

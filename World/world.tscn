@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://World/Scripts/demo_objective.gd" id="5_demo_objective"]
 [ext_resource type="PackedScene" path="res://NPCs/quest_giver.tscn" id="6_quest_giver"]
 [ext_resource type="PackedScene" path="res://World/Interactables/readable_sign.tscn" id="7_readable_sign"]
+[ext_resource type="PackedScene" path="res://Items/ground_item.tscn" id="8_ground_item"]
+[ext_resource type="Resource" path="res://Items/Data/healing_herb.tres" id="9_healing_herb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
 size = Vector2(2000, 40)
@@ -144,6 +146,10 @@ position = Vector2(120, 120)
 [node name="ReadableSign" parent="." instance=ExtResource("7_readable_sign")]
 position = Vector2(-120, 120)
 hud_path = NodePath("../PlayerHUD")
+
+[node name="HealingHerb" parent="." instance=ExtResource("8_ground_item")]
+position = Vector2(-70, 120)
+item_data = ExtResource("9_healing_herb")
 
 [node name="PlayerHUD" parent="." unique_id=1434567836 instance=ExtResource("4_player_hud")]
 player_path = NodePath("../Player")

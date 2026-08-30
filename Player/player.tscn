@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" path="res://Assets/Prototype/Audio/Generated/prototype_sword_whoosh.wav" id="3_sword_whoosh"]
 [ext_resource type="AudioStream" path="res://Assets/Prototype/Audio/Generated/prototype_sword_hit.wav" id="4_sword_hit"]
 [ext_resource type="Script" path="res://Components/Scripts/interaction_controller.gd" id="5_interaction_controller"]
+[ext_resource type="Script" path="res://Items/Scripts/inventory.gd" id="6_inventory"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u2d4l"]
 size = Vector2(26, 23)
@@ -28,6 +29,9 @@ scale = Vector2(2, 2)
 
 [node name="InteractionController" type="Node" parent="."]
 script = ExtResource("5_interaction_controller")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("6_inventory")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=2069789434]
 monitoring = false

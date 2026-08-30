@@ -49,7 +49,7 @@ func _on_interaction_area_body_entered(body: Node2D) -> void:
 
 func _on_interaction_area_body_exited(body: Node2D) -> void:
 	var controller := body.get_node_or_null("InteractionController") as InteractionController
-	if controller != interaction_controller:
+	if not is_instance_valid(controller) or controller != interaction_controller:
 		return
 
 	interaction_controller.unregister_interactable(self)
