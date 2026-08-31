@@ -3,6 +3,7 @@ extends Node
 
 
 signal inventory_changed
+signal item_added(item_data: ItemData, amount: int)
 
 
 @export_range(1, 100, 1) var slot_count: int = 12
@@ -34,8 +35,7 @@ func add_item(item_data: ItemData, amount: int = 1) -> int:
 		quantities[slot_index] += amount_to_add
 		remaining -= amount_to_add
 		if remaining == 0:
-			inventory_changed.emit()
-			return 0
+			return complete_item_addition(item_data, amount, remaining)
 
 	for slot_index in slot_count:
 		if items[slot_index] != null:
@@ -46,12 +46,21 @@ func add_item(item_data: ItemData, amount: int = 1) -> int:
 		quantities[slot_index] = amount_to_add
 		remaining -= amount_to_add
 		if remaining == 0:
-			inventory_changed.emit()
-			return 0
+			return complete_item_addition(item_data, amount, remaining)
 
-	if remaining < amount:
+	return complete_item_addition(item_data, amount, remaining)
+
+
+func complete_item_addition(
+	item_data: ItemData,
+	requested_amount: int,
+	remaining_amount: int
+) -> int:
+	var added_amount := requested_amount - remaining_amount
+	if added_amount > 0:
 		inventory_changed.emit()
-	return remaining
+		item_added.emit(item_data, added_amount)
+	return remaining_amount
 
 
 func get_item(slot_index: int) -> ItemData:

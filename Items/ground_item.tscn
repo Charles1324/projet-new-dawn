@@ -1,6 +1,30 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Items/Scripts/ground_item.gd" id="1_ground_item"]
+
+[sub_resource type="Shader" id="Shader_ground_item_outline"]
+code = "shader_type canvas_item;
+
+uniform bool highlight_enabled = false;
+uniform float flash_speed = 2.0;
+uniform float flash_intensity = 0.65;
+
+void fragment() {
+	vec4 base_color = texture(TEXTURE, UV);
+	float white_amount = 0.0;
+	if (highlight_enabled) {
+		float pulse = (sin(TIME * flash_speed * 6.283185) + 1.0) * 0.5;
+		white_amount = pulse * flash_intensity;
+	}
+	COLOR = vec4(mix(base_color.rgb, vec3(1.0), white_amount), base_color.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground_item_outline"]
+resource_local_to_scene = true
+shader = SubResource("Shader_ground_item_outline")
+shader_parameter/highlight_enabled = false
+shader_parameter/flash_speed = 2.0
+shader_parameter/flash_intensity = 0.65
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
 radius = 40.0
@@ -11,6 +35,7 @@ script = ExtResource("1_ground_item")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
+material = SubResource("ShaderMaterial_ground_item_outline")
 z_index = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

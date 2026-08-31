@@ -150,6 +150,17 @@ hud_path = NodePath("../PlayerHUD")
 [node name="HealingHerb" parent="." instance=ExtResource("8_ground_item")]
 position = Vector2(-70, 120)
 item_data = ExtResource("9_healing_herb")
+quantity = 15
+
+[node name="HealingHerbStack2" parent="." instance=ExtResource("8_ground_item")]
+position = Vector2(-30, 120)
+item_data = ExtResource("9_healing_herb")
+quantity = 10
+
+[node name="HealingHerbStack3" parent="." instance=ExtResource("8_ground_item")]
+position = Vector2(10, 120)
+item_data = ExtResource("9_healing_herb")
+quantity = 220
 
 [node name="PlayerHUD" parent="." unique_id=1434567836 instance=ExtResource("4_player_hud")]
 player_path = NodePath("../Player")

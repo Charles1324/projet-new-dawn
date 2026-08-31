@@ -4,15 +4,21 @@ extends Area2D
 
 @export var item_data: ItemData
 @export_range(1, 999, 1) var quantity: int = 1
+@export_range(0.5, 5.0, 0.1) var highlight_flash_speed: float = 2.0
+@export_range(0.1, 1.0, 0.05) var highlight_flash_intensity: float = 0.65
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var interaction_prompt: Label = $InteractionPrompt
+@onready var highlight_material: ShaderMaterial = sprite.material as ShaderMaterial
 
 var interaction_controller: InteractionController
 
 
 func _ready() -> void:
 	interaction_prompt.hide()
+	highlight_material.set_shader_parameter("highlight_enabled", false)
+	highlight_material.set_shader_parameter("flash_speed", highlight_flash_speed)
+	highlight_material.set_shader_parameter("flash_intensity", highlight_flash_intensity)
 	if item_data == null:
 		push_error("GroundItem: aucune ressource ItemData n’est assignée.")
 		return
@@ -44,6 +50,7 @@ func interact() -> void:
 
 func set_interaction_selected(is_selected: bool) -> void:
 	interaction_prompt.visible = is_selected
+	highlight_material.set_shader_parameter("highlight_enabled", is_selected)
 
 
 func update_interaction_prompt() -> void:
@@ -71,3 +78,4 @@ func _on_body_exited(body: Node2D) -> void:
 	interaction_controller.unregister_interactable(self)
 	interaction_controller = null
 	interaction_prompt.hide()
+	highlight_material.set_shader_parameter("highlight_enabled", false)

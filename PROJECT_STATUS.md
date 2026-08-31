@@ -4,7 +4,7 @@ Dernière mise à jour : 2026-08-30
 
 ## Étape actuelle
 
-Premier inventaire minimal validé.
+Premier inventaire minimal et premiers retours d’utilisation validés.
 
 La première boucle jouable, la première boucle complète de quête, sa récompense, le texte progressif des dialogues et les premières interactions sont validés. Le joueur peut maintenant ramasser une Herbe médicinale, la stocker dans un inventaire limité avec gestion des piles et consulter son contenu dans une fenêtre simple.
 
@@ -262,6 +262,18 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Monde mis en pause pendant l’ouverture de l’inventaire.
 - Ouverture de l’inventaire bloquée pendant un dialogue modal.
 - Ramassage, disparition de l’objet, affichage du contenu et fermeture sans erreur validés en jeu.
+- Premier ramassage d’un lot de 15 Herbes médicinales affiché correctement dans une pile unique.
+- Trois lots temporaires de 15, 10 et 220 Herbes médicinales placés dans le monde pour poursuivre les tests de piles et d’inventaire plein.
+- Navigation de la liste d’inventaire ajoutée à la molette, au stick gauche et à la croix directionnelle.
+- Répétition du stick gauche ralentie avec un délai initial et un rythme ajustables dans l’Inspecteur.
+- Navigation et défilement de la liste d’inventaire validés en jeu à la souris et à la manette.
+- Objet au sol sélectionné pour l’interaction signalé par une pulsation blanche douce.
+- Vitesse et intensité de cette pulsation ajustables dans l’Inspecteur.
+- Pulsation blanche de l’objet sélectionné validée en jeu.
+- Signal `item_added` émis par l’inventaire avec la quantité réellement stockée.
+- Journal de ramassage ajouté au centre du côté gauche de l’écran.
+- Messages au format `+quantité nom`, limités à quatre et retirés automatiquement après un fondu.
+- Premier message de ramassage validé en jeu avec un lot de 15 Herbes médicinales.
 - Aucun effet de soin ou usage d’objet ajouté pour le moment.
 
 ### Corrections des interactions
@@ -386,6 +398,9 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Laisser chaque objet interactif conserver son action et son message, tandis que le contrôleur choisit uniquement l’objet le plus proche.
 - Utiliser des ressources `ItemData` pour séparer les données des objets de leur futur ramassage, stockage et utilisation.
 - Commencer avec les seules propriétés d’objet réellement nécessaires au premier inventaire et reporter les effets, raretés, prix et équipements.
+- Émettre depuis l’inventaire la quantité réellement ajoutée afin que le HUD affiche un retour exact, y compris lors d’un futur ramassage partiel.
+- Garder la navigation temporisée de la liste propre à l’inventaire afin de ne pas modifier la sensibilité des déplacements du joueur.
+- Réutiliser la sélection de l’`InteractionController` pour piloter le retour visuel de l’objet interactif sans dupliquer la logique de proximité.
 - Éviter les Managers, singletons et abstractions prématurées.
 - Suivre l’architecture existante avant de proposer une organisation différente.
 - Travailler par petites étapes testées séparément.
@@ -400,4 +415,4 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
 - Les sons de combat actuels sont des placeholders procéduraux conçus uniquement pour le prototype et devront être remplacés par des sons définitifs.
 - La sélection de l’interaction la plus proche a été validée avec les zones superposées du panneau et de l’Herbe médicinale.
-- La création de plusieurs piles et le refus partiel ou complet d’un ramassage lorsque les 12 emplacements sont pleins ne sont pas encore validés en jeu.
+- Le premier lot de 15 Herbes médicinales, la navigation de la liste et son journal de ramassage sont validés ; la création de plusieurs piles, le message de quantité partielle et le refus complet lorsque les 12 emplacements sont pleins restent à valider explicitement en jeu.

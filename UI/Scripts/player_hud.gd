@@ -6,10 +6,15 @@ signal dialogue_finished
 
 @export_node_path("Node") var player_path: NodePath
 @export_range(1.0, 120.0, 1.0) var dialogue_characters_per_second: float = 45.0
+@export_range(0.1, 1.0, 0.05) var inventory_navigation_initial_delay: float = 0.3
+@export_range(0.05, 0.5, 0.05) var inventory_navigation_repeat_delay: float = 0.15
+@export_range(1.0, 10.0, 0.5) var pickup_log_duration: float = 3.0
+@export_range(1, 8, 1) var pickup_log_max_messages: int = 4
 
 @onready var health_bar: ProgressBar = $MarginContainer/VBoxContainer/HealthBar
 @onready var stamina_bar: ProgressBar = $MarginContainer/VBoxContainer/StaminaBar
 @onready var objective_label: Label = $ObjectivePanel/ObjectiveLabel
+@onready var pickup_log: VBoxContainer = $PickupLog
 @onready var inventory_panel: PanelContainer = $InventoryPanel
 @onready var inventory_slots_label: Label = (
 	$InventoryPanel/MarginContainer/VBoxContainer/SlotsLabel
@@ -31,6 +36,8 @@ var dialogue_character_progress: float = 0.0
 var dialogue_page_character_count: int = 0
 var is_dialogue_active: bool = false
 var is_inventory_open: bool = false
+var inventory_navigation_direction: int = 0
+var inventory_navigation_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -51,6 +58,7 @@ func _ready() -> void:
 	health_component.health_changed.connect(_on_health_changed)
 	player.connect("stamina_changed", _on_stamina_changed)
 	inventory.inventory_changed.connect(_on_inventory_changed)
+	inventory.item_added.connect(_on_item_added)
 
 	_on_health_changed(health_component.current_health, health_component.max_health)
 	_on_stamina_changed(
@@ -78,6 +86,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if is_inventory_open:
+		update_inventory_navigation(delta)
+
 	if not is_dialogue_active or is_dialogue_page_fully_visible():
 		return
 
@@ -104,6 +115,30 @@ func _on_inventory_changed() -> void:
 	refresh_inventory_display()
 
 
+func _on_item_added(item_data: ItemData, amount: int) -> void:
+	var message := Label.new()
+	message.text = "+%d %s" % [amount, item_data.display_name]
+	message.add_theme_color_override("font_color", Color.WHITE)
+	message.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	message.add_theme_constant_override("outline_size", 4)
+	pickup_log.add_child(message)
+
+	while pickup_log.get_child_count() > pickup_log_max_messages:
+		var oldest_message := pickup_log.get_child(0)
+		pickup_log.remove_child(oldest_message)
+		oldest_message.queue_free()
+
+	await get_tree().create_timer(pickup_log_duration).timeout
+	if not is_instance_valid(message):
+		return
+
+	var fade_tween := message.create_tween()
+	fade_tween.tween_property(message, "modulate:a", 0.0, 0.35)
+	await fade_tween.finished
+	if is_instance_valid(message):
+		message.queue_free()
+
+
 func toggle_inventory() -> void:
 	if is_inventory_open:
 		close_inventory()
@@ -115,13 +150,65 @@ func open_inventory() -> void:
 	refresh_inventory_display()
 	is_inventory_open = true
 	inventory_panel.show()
+	if (
+		inventory_item_list.item_count > 0
+		and inventory_item_list.is_item_selectable(0)
+	):
+		inventory_item_list.select(0)
+	inventory_navigation_direction = 0
+	inventory_navigation_timer = 0.0
 	get_tree().paused = true
 
 
 func close_inventory() -> void:
 	inventory_panel.hide()
 	is_inventory_open = false
+	inventory_navigation_direction = 0
+	inventory_navigation_timer = 0.0
 	get_tree().paused = false
+
+
+func update_inventory_navigation(delta: float) -> void:
+	var direction := 0
+	if Input.is_action_pressed("inventory_down"):
+		direction = 1
+	elif Input.is_action_pressed("inventory_up"):
+		direction = -1
+
+	if direction == 0:
+		inventory_navigation_direction = 0
+		inventory_navigation_timer = 0.0
+		return
+
+	if direction != inventory_navigation_direction:
+		inventory_navigation_direction = direction
+		inventory_navigation_timer = inventory_navigation_initial_delay
+		move_inventory_selection(direction)
+		return
+
+	inventory_navigation_timer -= delta
+	if inventory_navigation_timer > 0.0:
+		return
+
+	inventory_navigation_timer = inventory_navigation_repeat_delay
+	move_inventory_selection(direction)
+
+
+func move_inventory_selection(direction: int) -> void:
+	if inventory_item_list.item_count == 0:
+		return
+
+	var selected_items := inventory_item_list.get_selected_items()
+	if selected_items.is_empty():
+		return
+
+	var next_index: int = clampi(
+		selected_items[0] + direction,
+		0,
+		inventory_item_list.item_count - 1
+	)
+	inventory_item_list.select(next_index)
+	inventory_item_list.ensure_current_is_visible()
 
 
 func refresh_inventory_display() -> void:
@@ -142,7 +229,7 @@ func refresh_inventory_display() -> void:
 				inventory.get_quantity(slot_index),
 			],
 			item_data.icon,
-			false
+			true
 		)
 
 	if used_slot_count == 0:
