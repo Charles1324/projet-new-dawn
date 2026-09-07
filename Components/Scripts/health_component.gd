@@ -30,6 +30,17 @@ func take_damage(damage: int) -> void:
 		died.emit()
 
 
+func heal(amount: int) -> int:
+	if amount <= 0 or current_health <= 0:
+		return 0
+	var restored := mini(amount, max_health - current_health)
+	if restored <= 0:
+		return 0
+	current_health += restored
+	health_changed.emit(current_health, max_health)
+	return restored
+
+
 func reset_health() -> void:
 	current_health = max_health
 	health_changed.emit(current_health, max_health)

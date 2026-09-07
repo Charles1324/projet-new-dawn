@@ -1,10 +1,10 @@
 # PROJECT_STATUS.md — Projet New Dawn
 
-Dernière mise à jour : 2026-08-30
+Dernière mise à jour : 2026-09-07
 
 ## Étape actuelle
 
-Premier inventaire minimal et premiers retours d’utilisation validés.
+Premier inventaire minimal, utilisation, détails d’objet et dépôt d’une unité validés. Choix de quantité à déposer implémenté, à tester en jeu.
 
 La première boucle jouable, la première boucle complète de quête, sa récompense, le texte progressif des dialogues et les premières interactions sont validés. Le joueur peut maintenant ramasser une Herbe médicinale, la stocker dans un inventaire limité avec gestion des piles et consulter son contenu dans une fenêtre simple.
 
@@ -274,7 +274,7 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Journal de ramassage ajouté au centre du côté gauche de l’écran.
 - Messages au format `+quantité nom`, limités à quatre et retirés automatiquement après un fondu.
 - Premier message de ramassage validé en jeu avec un lot de 15 Herbes médicinales.
-- Aucun effet de soin ou usage d’objet ajouté pour le moment.
+- Piles multiples, ramassage partiel et refus lorsque l’inventaire est plein validés en jeu par l’utilisateur le 2026-09-07.
 
 ### Corrections des interactions
 
@@ -322,14 +322,34 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 - Organisation documentaire relue et validée par l’utilisateur.
 - Développement du Monde Vivant maintenu derrière un seuil et une validation explicite.
 
+### Première utilisation des objets
+
+- Première utilisation volontaire de l’Herbe médicinale validée en jeu par l’utilisateur le 2026-09-07 : une unité consommée pour restaurer jusqu’à 2 PV, sans dépasser le maximum et sans consommation à vie pleine ou après la mort.
+- Quantité de soin exposée dans `ItemData`, retrait des objets dans `Inventory`, soin dans `HealthComponent` et coordination dans le joueur ; le HUD affiche le résultat et conserve une sélection cohérente.
+- Commande dédiée `inventory_use` dans l’Input Map, assignée à E / X. Indications d’utilisation et de fermeture calculées depuis les commandes assignées à chaque ouverture.
+- Présentation temporaire conservée dans `UI/player_hud.tscn`, avec deux Labels pour l’action et son résultat. Une future refonte visuelle pourra adapter le HUD sans réécrire le stockage et le soin.
+- Dépôt d’une unité aux pieds du joueur et récupération validés en jeu. Action dédiée `inventory_drop` assignée à F / B, indépendante de l’utilisation.
+
+### Détails de l’objet sélectionné
+
+- Détails de l’objet sélectionné ajoutés sous la liste : nom, description et effet de soin calculé depuis `ItemData.healing_amount`.
+- Groupe visuel `ItemDetails` avec trois Labels dans le HUD ; fenêtre agrandie verticalement et liste légèrement raccourcie pour accueillir les détails.
+- Actualisation lors de l’ouverture, de la sélection à la souris ou à la manette et des changements de contenu. Détails effacés lorsque l’inventaire est vide.
+- Présentation temporaire et modifiable, validée en jeu par l’utilisateur.
+
 ## En cours
 
-- Aucune fonctionnalité en cours ; arrêt temporaire après la validation du premier inventaire minimal.
+- Choix de quantité à déposer : panneau temporaire distinct dans le HUD, quantité de 1 au contenu de la pile sélectionnée, confirmation ou annulation.
+- Flèches gauche/droite et croix directionnelle pour ajuster par pression ; Entrée / A pour confirmer ; Échap / B pour annuler. Boutons cliquables également disponibles. Actions dédiées `inventory_quantity_less`, `inventory_quantity_more`, `inventory_quantity_confirm` et `inventory_quantity_cancel` dans l’Input Map.
+- Inventaire masqué pendant le choix, monde maintenu en pause, retour à l’inventaire après confirmation ou annulation. Un seul lot créé au sol pour la quantité confirmée ; aucune unité retirée lors d’une annulation.
 
 ## Prochaine étape prévue
 
-- tester explicitement la création de plusieurs piles et le comportement lorsque les 12 emplacements sont pleins ;
-- définir ensuite une première utilisation volontaire de l’Herbe médicinale, sans anticiper un système générique d’effets complexe.
+- À la prochaine session, commencer par tester le choix de quantité à déposer dans Godot avant tout nouveau développement. Cette dernière étape n’a pas encore été validée en jeu par l’utilisateur.
+- Ouvrir l’inventaire avec I / Y, puis le choix de quantité avec F / B. Ajuster avec les flèches gauche/droite ou la croix directionnelle ; confirmer avec Entrée / A ou annuler avec Échap / B. Vérifier aussi les boutons à la souris.
+- Tester d’abord une annulation sans perte d’objet, puis déposer 3 herbes, fermer l’inventaire et récupérer le lot avec E / X. Tester ensuite une pile entière, les limites de quantité et le maintien de la pause pendant le choix.
+- Vérifier le rendu du panneau avant de choisir une autre interaction d’inventaire.
+- Les vérifications automatiques du choix de quantité ont réussi : bornes, annulation sans retrait, dépôt partiel en un seul lot, absence de double confirmation, pile entière et commandes assignées. Elles ne remplacent pas le prochain test manuel.
 
 ## Fonctionnalités prévues plus tard
 
@@ -411,8 +431,8 @@ La première boucle jouable, la première boucle complète de quête, sa récomp
 
 - La cible d’entraînement, les obstacles et le terrain utilisent encore des formes temporaires.
 - Le `NavigationAgent2D` du `Chaser` conserve un rayon de 20 pixels et la surface navigable une marge de 28 pixels malgré sa collision physique réduite à 22 × 22 pixels ; cet espace supplémentaire fonctionne actuellement, mais devra être réévalué si le passage près des obstacles paraît trop large.
-- Aucun test automatique Godot ne peut actuellement être lancé depuis le terminal.
+- Exécutable Godot 4.7.1 retrouvé et utilisé depuis le terminal le 2026-09-07. Vérifications headless réussies sur la scène réelle : soin plafonné, refus à vie pleine et après la mort, consommation et disparition d’une pile, sélection restante, inventaire vide, pause et indication de commande réassignée. Rendu et commandes physiques à valider en jeu. Le moteur signale séparément une erreur de lecture du magasin de certificats Windows au démarrage.
 - Les dossiers vides ne sont pas conservés par Git sans fichier de suivi.
 - Les sons de combat actuels sont des placeholders procéduraux conçus uniquement pour le prototype et devront être remplacés par des sons définitifs.
 - La sélection de l’interaction la plus proche a été validée avec les zones superposées du panneau et de l’Herbe médicinale.
-- Le premier lot de 15 Herbes médicinales, la navigation de la liste et son journal de ramassage sont validés ; la création de plusieurs piles, le message de quantité partielle et le refus complet lorsque les 12 emplacements sont pleins restent à valider explicitement en jeu.
+- Détails et dépôt d’une unité validés en jeu. Choix de quantité et rendu de son panneau en attente de validation utilisateur.

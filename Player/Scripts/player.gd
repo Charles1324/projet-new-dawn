@@ -5,6 +5,7 @@ signal stamina_changed(current_stamina: float, max_stamina: float)
 
 
 const SPRITE_FRAME_SIZE := Vector2(64.0, 64.0)
+const GROUND_ITEM_SCENE := preload("res://Items/ground_item.tscn")
 const DIRECTION_ROWS := {
 	"down": 0,
 	"left": 1,
@@ -53,6 +54,7 @@ const RUN_ATTACK_TEXTURE := preload(
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_timer: Timer = $AttackTimer
 @onready var health_component: HealthComponent = $HealthComponent
+@onready var inventory: Inventory = $Inventory
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var camera: Camera2D = $Camera2D
 @onready var respawn_timer: Timer = $RespawnTimer
@@ -282,6 +284,45 @@ func set_stamina(new_stamina: float) -> void:
 
 	current_stamina = clamped_stamina
 	stamina_changed.emit(current_stamina, max_stamina)
+
+
+func drop_inventory_item(slot_index: int, amount: int = 1) -> String:
+	if is_dead or health_component.current_health <= 0:
+		return "Impossible de déposer un objet après la mort."
+	var item := inventory.get_item(slot_index)
+	if item == null or inventory.get_quantity(slot_index) <= 0:
+		return "Sélectionne un objet."
+	if amount < 1 or amount > inventory.get_quantity(slot_index):
+		return "Quantité indisponible."
+	var world := get_parent() as Node2D
+	if world == null:
+		return "Impossible de déposer un objet ici."
+	var ground_item := GROUND_ITEM_SCENE.instantiate() as GroundItem
+	ground_item.item_data = item
+	ground_item.quantity = amount
+	# Le centre de la collision se trouve aux pieds, dans l’espace occupé par le joueur.
+	ground_item.position = world.to_local($CollisionShape2D.global_position)
+	world.add_child(ground_item)
+	if not inventory.remove_item(slot_index, amount):
+		ground_item.queue_free()
+		return "Cet objet n’est plus disponible."
+	return "Déposé : %s × %d." % [item.display_name, amount]
+
+
+func use_inventory_item(slot_index: int) -> String:
+	if is_dead or health_component.current_health <= 0:
+		return "Impossible d’utiliser un objet après la mort."
+	var item := inventory.get_item(slot_index)
+	if item == null or inventory.get_quantity(slot_index) <= 0:
+		return "Sélectionne un objet."
+	if item.healing_amount <= 0:
+		return "Cet objet ne peut pas être utilisé pour le moment."
+	if health_component.current_health >= health_component.max_health:
+		return "Vie déjà pleine."
+	if not inventory.remove_item(slot_index):
+		return "Cet objet n’est plus disponible."
+	var restored := health_component.heal(item.healing_amount)
+	return "+%d PV" % restored
 
 
 func restore_resources() -> void:

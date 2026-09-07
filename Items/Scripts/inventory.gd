@@ -63,6 +63,18 @@ func complete_item_addition(
 	return remaining_amount
 
 
+func remove_item(slot_index: int, amount: int = 1) -> bool:
+	if not is_valid_slot(slot_index) or amount <= 0:
+		return false
+	if items[slot_index] == null or quantities[slot_index] < amount:
+		return false
+	quantities[slot_index] -= amount
+	if quantities[slot_index] == 0:
+		items[slot_index] = null
+	inventory_changed.emit()
+	return true
+
+
 func get_item(slot_index: int) -> ItemData:
 	if not is_valid_slot(slot_index):
 		return null
